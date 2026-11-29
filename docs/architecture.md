@@ -28,6 +28,16 @@ Windows (로그인 세션, 일반 권한)                                   Andr
 - **Android**: `MainActivity`가 WebView 하나를 띄우고 `https://appassets.androidplatform.net/ui/index.html`만 로드합니다. 네트워크 요청은 CSP(`connect-src 'none'`)와 요청 가로채기로 차단되며, 엔진 통신(TLS 핀닝, 페어링, Keystore)은 전부 네이티브 코드가 담당합니다. JS는 `TrayNative.call(method, json)`으로 명령을 보내고 `window.deck.emit(type, payload)`로 상태를 받습니다.
 - **Windows Studio**: `WebStudioWindow`(WPF)가 WebView2로 `https://studio.traydeck.local/`(설치 폴더 `ui/` 가상 호스트)를 띄웁니다. 페이지는 `chrome.webview.postMessage({id, op, args})`로 호스트에 요청하고, 호스트는 기존 Engine IPC(현재 사용자 named pipe)에 그대로 전달합니다. 자산 이미지/영상은 `https://asset.traydeck.local/{sha256}`(64자리 해시 검증, 읽기 전용, Range 지원)으로만 제공됩니다. 다른 주소로의 탐색·새 창·다운로드·권한 요청은 모두 차단됩니다.
 
+### v2.0.0 라이브 계층
+- `EngineHost.Live.cs` — 전경 창(400ms)·클립보드(900ms)·믹서(1.5s) 감시 루프와 `live.request` 처리(클립보드 텍스트/PNG,
+  앱별 볼륨, 화면 캡처 스트림 1~15fps, 포인터·키 입력 400events/s 제한, 원탭 quick 화이트리스트, WOL MAC 저장).
+  화면 프레임은 세션별 CancellationToken으로 관리하고 연결 종료 시 함께 취소합니다.
+- `Platform/IPlatform.cs` — `IScreenCapture`, `IClipboard`, `ForegroundWindowInfo` 추가. Windows는 `WinCapture.cs`
+  (GDI CopyFromScreen → JPEG, Win32 클립보드 DIB↔PNG), 그 외 호스트는 정직하게 미지원.
+- `android/.../ui/v18.js` + `v18.css` — 트랙패드/키보드, 믹서, 클립보드, 미니뷰, 굿나잇, WOL, 게이밍 계기판, 플러그인 시트,
+  페어링 OTA 카드. `app.js`는 이 모듈을 도구 그리드·상단 바·자동 전환에 연결만 합니다.
+- `plugins/*/plugin.json` → `scripts/plugins-build.py` → `plugins.js` (연결 시 `connect-src 'none'` 유지).
+
 ## 데이터 흐름
 1. Studio 편집 → `profile.saveDraft`(800 ms debounce) → `profile.apply` → 검증 → SQLite 트랜잭션으로 revision N 커밋 → manifest 브로드캐스트
 2. 태블릿: manifest 비교 → `GET /v1/profile/{id}/revision/{n}` (SHA-256 확인) → 누락 자산 `GET /v1/assets/{sha}` (임시 파일·해시 확인) → 여유 공간 확인 → 원자 전환 → `profile.ack`

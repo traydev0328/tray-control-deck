@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "sample-focus",
+  "version": "1.0.0",
+  "author": "TRAY",
+  "license": "MIT",
+  "names": { "ko": "집중 세트", "en": "Focus Set", "ja": "集中セット", "zh-CN": "专注组合" },
+  "descriptions": {
+    "ko": "집중할 때 쓰는 두 버튼입니다. PC 볼륨을 낮추고 조작대를 미디어 페이지로 넘긴 뒤, 끝나면 볼륨을 되돌립니다.",
+    "en": "Two buttons for deep work: lower the PC volume and move the deck to the media page, then restore the volume.",
+    "ja": "集中用の2ボタン。PCの音量を下げてメディアページへ移動し、終わったら音量を戻します。",
+    "zh-CN": "两个专注用的按钮：调低电脑音量并切换到媒体页面，结束时恢复音量。"
+  },
+  "buttons": [
+    {
+      "id": "start",
+      "icon": "clock",
+      "labels": { "ko": "집중 시작", "en": "Start focus", "ja": "集中開始", "zh-CN": "开始专注" },
+      "steps": [
+        { "action": "audio.master.set", "args": { "value": 30 } },
+        { "action": "deck.page", "args": { "pageId": "media" } }
+      ]
+    },
+    {
+      "id": "end",
+      "icon": "volume",
+      "labels": { "ko": "집중 종료", "en": "End focus", "ja": "集中終了", "zh-CN": "结束专注" },
+      "steps": [
+        { "action": "audio.master.set", "args": { "value": 60 } }
+      ]
+    }
+  ]
+}

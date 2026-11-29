@@ -7,7 +7,7 @@ namespace TrayDeck.Core.Platform;
 /// protocol/sync/pairing can be exercised without pretending to control an OS. Never shipped in the Windows release.
 /// </summary>
 public class UnsupportedPlatform : IPlatform, IInputController, IAudioController, IMediaController, IPowerController, IDisplayController,
-    IShellController, IProcessMonitor, IAppCatalogProvider, ISessionState, INetworkInfo
+    IShellController, IProcessMonitor, IAppCatalogProvider, ISessionState, INetworkInfo, IScreenCapture, IClipboard
 {
     private const string Msg = "이 플랫폼(개발용 헤드리스)에서는 지원하지 않습니다";
     public virtual string Name => "headless";
@@ -66,6 +66,16 @@ public class UnsupportedPlatform : IPlatform, IInputController, IAudioController
     public virtual OpResult CloseGracefully(string processName) => OpResult.Unsupported(Msg);
     public virtual OpResult Terminate(string processName) => OpResult.Unsupported(Msg);
     public virtual string? ForegroundProcessName() => null;
+    public virtual ForegroundWindowInfo ForegroundWindow() => ForegroundWindowInfo.Unknown;
+    public IScreenCapture Capture => this;
+    public IClipboard Clipboard => this;
+    public virtual bool Supported => false;
+    public virtual OpResult CaptureJpeg(string? monitor, int maxWidth, int quality, out CaptureFrame? frame) { frame = null; return OpResult.Unsupported(Msg); }
+    public virtual OpResult GetText(out string? text) { text = null; return OpResult.Unsupported(Msg); }
+    public virtual OpResult SetText(string text) => OpResult.Unsupported(Msg);
+    public virtual OpResult GetImagePng(out byte[]? png, out int width, out int height) { png = null; width = height = 0; return OpResult.Unsupported(Msg); }
+    public virtual OpResult SetImagePng(byte[] png) => OpResult.Unsupported(Msg);
+    public virtual string? Token => null;
     public virtual IReadOnlyCollection<string> RunningProcessNames() =>
         System.Diagnostics.Process.GetProcesses().Select(p => { try { return p.ProcessName; } catch { return ""; } }).Where(n => n.Length > 0).ToHashSet(StringComparer.OrdinalIgnoreCase);
     public virtual bool IsRunning(string processName) => RunningProcessNames().Contains(Path.GetFileNameWithoutExtension(processName));

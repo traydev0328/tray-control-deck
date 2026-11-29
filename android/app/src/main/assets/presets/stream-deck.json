@@ -1,0 +1,379 @@
+{
+  "presets": [
+    {
+      "id": "stream-deck",
+      "name": "STREAM DECK",
+      "names": {
+        "ko": "방송 덱",
+        "en": "STREAM DECK",
+        "ja": "配信デッキ",
+        "zh-CN": "直播面板"
+      },
+      "author": "TRAY",
+      "description": "OBS scenes, record/live, mic mute, deafen and an upload meter for a stream.",
+      "descriptions": {
+        "ko": "OBS 장면·녹화·방송·마이크 음소거와 업로드 계기판으로 방송을 운영합니다.",
+        "ja": "OBS のシーン・録画・配信・マイクミュートとアップロード計器で配信を運用します。",
+        "zh-CN": "用 OBS 场景、录制、开播、麦克风静音与上传仪表管理直播。"
+      },
+      "tags": [
+        "obs",
+        "streaming",
+        "audio"
+      ],
+      "category": "stream",
+      "downloads": 0,
+      "profile": {
+        "schemaVersion": 1,
+        "profileId": "preset-stream",
+        "revision": 0,
+        "name": "STREAM DECK",
+        "homePageId": "main",
+        "loopPages": false,
+        "settings": {
+          "animationLevel": "advanced",
+          "longPressMs": 450,
+          "doubleTapMs": 260,
+          "haptics": true,
+          "performance": "auto",
+          "audioReactive": "pc"
+        },
+        "ambient": {
+          "enabled": true,
+          "timeoutSec": 600,
+          "mode": "media",
+          "themeId": "aurora"
+        },
+        "pages": [
+          {
+            "pageId": "main",
+            "name": "LIVE",
+            "order": 0,
+            "themeId": "aurora",
+            "grid": {
+              "columns": 5,
+              "rows": 3
+            },
+            "tiles": [
+              {
+                "tileId": "st-scene",
+                "kind": "action",
+                "row": 0,
+                "col": 0,
+                "rowSpan": 1,
+                "colSpan": 2,
+                "label": "SCENE",
+                "iconRef": "video",
+                "style": {
+                  "accent": "#b26bff"
+                },
+                "bindings": {
+                  "tap": {
+                    "actionId": "s-scene"
+                  },
+                  "swipeLeft": {
+                    "actionId": "s-scene-back"
+                  }
+                },
+                "debounceMs": 250,
+                "haptic": {
+                  "pattern": "double",
+                  "intensity": 0.8
+                }
+              },
+              {
+                "tileId": "st-rec",
+                "kind": "action",
+                "row": 0,
+                "col": 2,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "REC",
+                "iconRef": "record",
+                "style": {
+                  "accent": "#ff5a64"
+                },
+                "bindings": {
+                  "tap": {
+                    "actionId": "s-record"
+                  }
+                },
+                "debounceMs": 250
+              },
+              {
+                "tileId": "st-live",
+                "kind": "action",
+                "row": 0,
+                "col": 3,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "LIVE",
+                "iconRef": "bolt",
+                "style": {
+                  "accent": "#37d58a"
+                },
+                "bindings": {
+                  "tap": {
+                    "actionId": "s-stream"
+                  }
+                },
+                "debounceMs": 250
+              },
+              {
+                "tileId": "st-mic",
+                "kind": "action",
+                "row": 0,
+                "col": 4,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "MIC",
+                "iconRef": "mic",
+                "style": {
+                  "accent": "#3fd6e0"
+                },
+                "bindings": {
+                  "tap": {
+                    "actionId": "s-mic"
+                  }
+                },
+                "debounceMs": 250
+              },
+              {
+                "tileId": "st-deafen",
+                "kind": "action",
+                "row": 1,
+                "col": 2,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "DEAFEN",
+                "iconRef": "mute",
+                "style": {},
+                "bindings": {
+                  "tap": {
+                    "actionId": "s-discord"
+                  }
+                },
+                "debounceMs": 250
+              },
+              {
+                "tileId": "st-chat",
+                "kind": "action",
+                "row": 1,
+                "col": 3,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "CHAT",
+                "iconRef": "globe",
+                "style": {},
+                "bindings": {
+                  "tap": {
+                    "actionId": "s-browser"
+                  }
+                },
+                "debounceMs": 250
+              },
+              {
+                "tileId": "st-ambient",
+                "kind": "action",
+                "row": 1,
+                "col": 4,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "AMBIENT",
+                "iconRef": "moon",
+                "style": {},
+                "bindings": {
+                  "tap": {
+                    "actionId": "s-ambient"
+                  }
+                },
+                "debounceMs": 250
+              },
+              {
+                "tileId": "st-dash",
+                "kind": "dashboard",
+                "row": 1,
+                "col": 0,
+                "rowSpan": 2,
+                "colSpan": 2,
+                "label": "",
+                "iconRef": "activity",
+                "style": {},
+                "bindings": {},
+                "debounceMs": 250,
+                "dashboard": {
+                  "windowSec": 120,
+                  "countUp": true,
+                  "items": [
+                    {
+                      "sensorId": "cpu.usage.total",
+                      "label": "CPU",
+                      "unit": "%",
+                      "style": "line",
+                      "min": 0,
+                      "max": 100
+                    },
+                    {
+                      "sensorId": "gpu.nv.0.load",
+                      "label": "GPU",
+                      "unit": "%",
+                      "style": "line",
+                      "min": 0,
+                      "max": 100
+                    },
+                    {
+                      "sensorId": "mem.load",
+                      "label": "RAM",
+                      "unit": "%",
+                      "style": "bar",
+                      "min": 0,
+                      "max": 100
+                    },
+                    {
+                      "sensorId": "net.total.tx",
+                      "label": "UPLOAD",
+                      "unit": "B/s",
+                      "style": "line"
+                    }
+                  ]
+                }
+              },
+              {
+                "tileId": "st-fader",
+                "kind": "dial",
+                "row": 2,
+                "col": 2,
+                "rowSpan": 1,
+                "colSpan": 3,
+                "label": "MIC LEVEL",
+                "iconRef": "volume",
+                "style": {},
+                "bindings": {},
+                "debounceMs": 250,
+                "control": {
+                  "target": "audio.app",
+                  "targetArg": "obs64",
+                  "min": 0,
+                  "max": 100,
+                  "step": 1
+                }
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "actionId": "s-scene",
+            "type": "obs.scene.step",
+            "name": "Next scene",
+            "args": {
+              "step": 1
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "s-record",
+            "type": "obs.record",
+            "name": "Record",
+            "args": {
+              "mode": "toggle"
+            },
+            "enabled": true,
+            "riskClass": "medium",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "s-stream",
+            "type": "obs.stream",
+            "name": "Go live",
+            "args": {
+              "mode": "toggle"
+            },
+            "enabled": true,
+            "riskClass": "high",
+            "confirm": true,
+            "countdownSec": 5
+          },
+          {
+            "actionId": "s-mic",
+            "type": "obs.mute",
+            "name": "Mic mute",
+            "args": {
+              "mode": "toggle"
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "s-discord",
+            "type": "discord.voice.deafen",
+            "name": "Deafen",
+            "args": {
+              "mode": "toggle"
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "s-browser",
+            "type": "url.open",
+            "name": "Chat",
+            "args": {
+              "url": "https://"
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "s-ambient",
+            "type": "deck.ambient",
+            "name": "Ambient",
+            "args": {},
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "s-page-main",
+            "type": "deck.page",
+            "name": "Main page",
+            "args": {
+              "pageId": "main"
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "s-scene-back",
+            "type": "obs.scene.step",
+            "name": "Previous scene",
+            "args": {
+              "step": -1
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          }
+        ],
+        "macros": [],
+        "rules": [],
+        "alerts": [],
+        "themes": []
+      }
+    }
+  ]
+}

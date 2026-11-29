@@ -32,6 +32,13 @@ public sealed class DeckSettings
     public int DoubleTapMs { get; set; } = 280;
     public bool Haptics { get; set; } = true;
     public bool ReduceMotion { get; set; }
+    // ── v1.6.0 ──
+    /// <summary>auto | quality | eco60 — the player's 60 fps budget. "eco60" keeps every animation on the GPU
+    /// (transform/opacity/clip-path) and drops blur + particle counts; "auto" picks it from measured frame time.</summary>
+    public string Performance { get; set; } = "auto";
+    /// <summary>Theme reacts to sound: pc (engine fx.audio) | mic (device microphone) | both | off.</summary>
+    public string AudioReactive { get; set; } = "pc";
+    public int MpRiskThreshold { get; set; } = 2; // risk rank from which a button asks for the lock gate
 }
 
 public sealed class Page
@@ -64,8 +71,9 @@ public static class TileKinds
 {
     public const string Action = "action", Sensor = "sensor", Slider = "slider", Dial = "dial", Joystick = "joystick",
         Touchpad = "touchpad", Video = "video", Image = "image", Clock = "clock", NowPlaying = "nowPlaying",
-        Visualizer = "visualizer", Label = "label", Timer = "timer", Note = "note", Weather = "weather", Calendar = "calendar", Slideshow = "slideshow";
-    public static readonly string[] All = [Action, Sensor, Slider, Dial, Joystick, Touchpad, Video, Image, Clock, NowPlaying, Visualizer, Label, Timer, Note, Weather, Calendar, Slideshow];
+        Visualizer = "visualizer", Label = "label", Timer = "timer", Note = "note", Weather = "weather", Calendar = "calendar",
+        Slideshow = "slideshow", Dashboard = "dashboard";
+    public static readonly string[] All = [Action, Sensor, Slider, Dial, Joystick, Touchpad, Video, Image, Clock, NowPlaying, Visualizer, Label, Timer, Note, Weather, Calendar, Slideshow, Dashboard];
     /// <summary>Widgets that run entirely on the tablet (no PC command): they keep working while the PC is offline.</summary>
     public static readonly string[] Widgets = [Timer, Note, Weather, Calendar, Slideshow];
     public static readonly string[] Controls = [Slider, Dial, Joystick, Touchpad];
@@ -83,7 +91,13 @@ public sealed class Tile
     public string? IconRef { get; set; } // builtin:name | asset:sha256
     public string? A11yLabel { get; set; }
     public TileStyle Style { get; set; } = new();
-    public Dictionary<string, Binding> Bindings { get; set; } = []; // tap | longPress | doubleTap
+    public Dictionary<string, Binding> Bindings { get; set; } = []; // tap | longPress | doubleTap | swipeUp…
+    /// <summary>Custom vibration for this button (v1.6.0); null follows the global setting.</summary>
+    public TileHaptic? Haptic { get; set; }
+    /// <summary>PIN / biometric gate in front of this button's actions (v1.6.0).</summary>
+    public TileLock? Lock { get; set; }
+    /// <summary>Live PC dashboard content for <see cref="TileKinds.Dashboard"/> tiles (v1.6.0).</summary>
+    public DashboardConfig? Dashboard { get; set; }
     public SensorTileConfig? Sensor { get; set; }
     public ControlConfig? Control { get; set; }
     public MediaTileConfig? Media { get; set; }

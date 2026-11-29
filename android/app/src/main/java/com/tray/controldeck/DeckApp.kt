@@ -99,6 +99,10 @@ class LocalPrefs(ctx: Context) {
     var hapticStrength: Float get() = sp.getFloat("hapticStrength", 0.8f); set(v) = sp.edit().putFloat("hapticStrength", v.coerceIn(0f, 1f)).apply()
     /** Graphics quality: auto | max | balanced | saver (performance guard in themefx). */
     var gfx: String get() = sp.getString("gfx", "auto") ?: "auto"; set(v) = sp.edit().putString("gfx", v).apply()
+    /** v1.6.0 60 fps budget: auto | quality | eco (see app.js PERF). */
+    var perf: String get() = sp.getString("perf", "auto") ?: "auto"; set(v) = sp.edit().putString("perf", v).apply()
+    /** v1.6.0: theme reacts to this device's microphone (opt-in, RECORD_AUDIO permission asked when turned on). */
+    var mic: Boolean get() = sp.getBoolean("mic", false); set(v) = sp.edit().putBoolean("mic", v).apply()
 }
 
 /** AES-256-GCM key in AndroidKeyStore (non-exportable). Seals the device token. */

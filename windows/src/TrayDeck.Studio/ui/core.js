@@ -331,9 +331,11 @@ export function toggle(label, checked, onChange) {
 export function color(value, commit) {
   const valid = v => /^#([0-9a-f]{6}|[0-9a-f]{8})$/i.test(v || '');
   const pick = h('input', { type: 'color' }); pick.value = valid(value) ? value.slice(0, 7) : '#808080';
-  const t = text(value ?? '', v => { const s = v.trim(); if (s && !valid(s)) { t.classList.add('bad'); setTimeout(() => t.classList.remove('bad'), 600); return; } commit(s || null); }, { placeholder: '#RRGGBB' });
-  pick.addEventListener('change', () => { t.value = pick.value.toUpperCase(); commit(t.value); });
-  return h('div', { class: 'color' }, pick, t, value ? btn('', () => commit(null), { cls: 'xs ghost clear', icon: 'close', tip: t('studio.core.useThemeColor') }) : null);
+  // v1.6.0 fix: this local used to be called `t`, which shadowed the translation function and made every colour
+  // field with a value throw (the tile properties panel then stopped half-way).
+  const tb = text(value ?? '', v => { const s = v.trim(); if (s && !valid(s)) { tb.classList.add('bad'); setTimeout(() => tb.classList.remove('bad'), 600); return; } commit(s || null); }, { placeholder: '#RRGGBB' });
+  pick.addEventListener('change', () => { tb.value = pick.value.toUpperCase(); commit(tb.value); });
+  return h('div', { class: 'color' }, pick, tb, value ? btn('', () => commit(null), { cls: 'xs ghost clear', icon: 'close', tip: t('studio.core.useThemeColor') }) : null);
 }
 export function seg(items, cur, onChange) {
   const el = h('div', { class: 'seg' }); const pill = h('span', { class: 'seg-pill' }); el.append(pill);

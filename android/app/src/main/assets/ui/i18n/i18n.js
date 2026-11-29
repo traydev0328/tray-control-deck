@@ -48,7 +48,13 @@ export const tn = (key, count, params) => t(key, { count, ...(params || {}) });
 /** Store the user's choice and reload — the deck re-reads its catalogue in one frame. */
 export function setLang(choice) {
   try { localStorage.setItem(KEY, choice); } catch { }
-  location.reload();
+  try {
+    const u = new URL(location.href);
+    u.searchParams.set('lang', choice);
+    location.replace(u.toString());
+  } catch {
+    location.reload();
+  }
 }
 export const langChoice = () => { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } };
 export function onLang(fn) { subs.add(fn); return () => subs.delete(fn); }

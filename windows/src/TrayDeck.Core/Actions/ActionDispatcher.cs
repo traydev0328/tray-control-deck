@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using TrayDeck.Core.Model;
 using TrayDeck.Core.Platform;
+using TrayDeck.Core.Integrations;
 using TrayDeck.Core.Protocol;
 
 namespace TrayDeck.Core.Actions;
@@ -44,6 +45,8 @@ public interface IDeckHostServices
     void NotifyScriptExited(string actionId, int? exitCode, string status);
     string ScreenshotFolder { get; }
     ObsConfig Obs { get; }
+    ObsBridge ObsLink { get; }
+    DiscordBridge Discord { get; }
     /// <summary>Engine setting as text (tokens and endpoints that must stay out of exported profiles).</summary>
     string? Setting(string key);
 }
@@ -246,9 +249,53 @@ public sealed class ActionDispatcher(IPlatform platform, IDeckHostServices host,
             }
             case "pc.wake":
                 return ActionOutcome.Fail(ErrorCodes.CapabilityUnsupported, "PC 켜기는 태블릿에서 직접 전송합니다");
+            case "system.goodnight":
+                return await Goodnight(a, ctx);
+            case "system.goodmorning":
+                {
+                    var steps = new JsonArray();
+                    var vol = Math.Clamp(D(a, "volume") ?? 40, 0, 100);
+                    var u = platform.Audio.SetMasterMute(false); steps.Add(Step("audio.master.mute", u));
+                    var v = platform.Audio.SetMaster(vol / 100.0); steps.Add(Step("audio.master.set", v));
+                    return Composite(steps, $"아침 모드 — 음소거 해제, 볼륨 {vol}%");
+                }
             default:
                 return ActionOutcome.Fail(ErrorCodes.CapabilityUnsupported, a.Type);
         }
+    }
+
+    /// <summary>
+    /// v2.0.0 one-tap goodnight: mute + volume 0 → monitors off → lock → optional scheduled shutdown. Each step is a real
+    /// platform call; the outcome is PARTIAL when some of them were refused, and the data lists exactly which.
+    /// </summary>
+    private async Task<ActionOutcome> Goodnight(ActionDef a, ActionContext ctx)
+    {
+        var wantsMute = a.Args["mute"] is null || B(a, "mute");
+        var wantsMonitors = a.Args["monitors"] is null || B(a, "monitors");
+        var wantsLock = a.Args["lock"] is null || B(a, "lock");
+        var minutes = (int)Math.Clamp(D(a, "shutdownMin") ?? 0, 0, 120);
+        var steps = new JsonArray();
+        foreach (var spec in TrayDeck.Core.Engine.LivePlan.GoodnightSteps(wantsMute, wantsMonitors, wantsLock, minutes))
+        {
+            var one = new ActionDef { ActionId = a.ActionId + "-" + spec.Type, Type = spec.Type, Args = (JsonObject)spec.Args.DeepClone(), RiskClass = RiskClass.Low };
+            ActionOutcome outcome;
+            try { outcome = await Run(one, ctx); }
+            catch (Exception ex) { outcome = ActionOutcome.Fail(ErrorCodes.ActionFailed, ex.Message); }
+            steps.Add(new JsonObject { ["step"] = spec.Type, ["ok"] = outcome.Ok, ["status"] = outcome.Status, ["code"] = outcome.Code, ["message"] = outcome.Message });
+        }
+        return Composite(steps, TrayDeck.Core.Engine.LivePlan.GoodnightLabel(wantsMute, wantsMonitors, wantsLock, minutes));
+    }
+
+    private static JsonObject Step(string name, OpResult r) => new() { ["step"] = name, ["ok"] = r.Ok, ["code"] = r.Code, ["message"] = r.Message };
+
+    private static ActionOutcome Composite(JsonArray steps, string okMessage)
+    {
+        var all = steps.Select(x => x!.AsObject()).ToList();
+        if (all.Count == 0) return ActionOutcome.Fail(ErrorCodes.InvalidMessage, okMessage);
+        var ok = all.Count(x => x["ok"]?.GetValue<bool>() == true);
+        if (ok == all.Count) return ActionOutcome.Success(okMessage, new JsonObject { ["steps"] = steps });
+        if (ok == 0) return new ActionOutcome(OutcomeStatus.Failed, ErrorCodes.ActionFailed, "모든 단계가 실패했습니다", new JsonObject { ["steps"] = steps });
+        return new ActionOutcome(OutcomeStatus.Partial, ErrorCodes.ActionFailed, $"{all.Count - ok}개 단계가 실패했습니다", new JsonObject { ["steps"] = steps });
     }
 
     private ActionOutcome VolumeResult(OpResult r)

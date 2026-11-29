@@ -7,6 +7,10 @@ public sealed record ActionTypeInfo(string Type, string Category, string NameKo,
 {
     /// <summary>Stable id of the category (the UI translates it: action.cat.&lt;key&gt;).</summary>
     public string CategoryKey => ActionCatalog.CategoryKeys.GetValueOrDefault(Category, "other");
+    /// <summary>English name shown by English UIs and by the English action catalogue (falls back to the Korean name).</summary>
+    public string NameEn => ActionCatalogEnglish.Name.GetValueOrDefault(Type, NameKo);
+    /// <summary>English category label (falls back to the Korean category).</summary>
+    public string CategoryEn => ActionCatalogEnglish.Category.GetValueOrDefault(Category, Category);
 }
 
 /// <summary>Spec §07.1 action catalog. Every entry here has a real handler (see ActionDispatcher / tablet).</summary>
@@ -75,6 +79,8 @@ public static class ActionCatalog
         new("pc.abort", "전원", "예약 종료 취소", RiskClass.Low, true),
         new("pc.schedule", "전원", "예약 종료/재부팅", RiskClass.High, false, ArgsHint: "kind(shutdown|restart), at(HH:mm) | inMinutes"),
         new("pc.wake", "전원", "PC 켜기 (Wake-on-LAN)", RiskClass.Medium, false, TabletLocal: true),
+        new("system.goodnight", "전원", "원탭 굿나잇", RiskClass.Medium, false, ArgsHint: "mute, monitors, lock, shutdownMin(0~120)"),
+        new("system.goodmorning", "전원", "아침 모드", RiskClass.Low, false, ArgsHint: "volume(0~100)"),
     ];
 
     /// <summary>Category label → stable key. Korean is the source catalogue language; the UI shows a translation.</summary>

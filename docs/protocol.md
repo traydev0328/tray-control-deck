@@ -37,3 +37,68 @@ PC→태블릿: `profile.manifest`, `page.suggest`, `page.select`, `action.accep
 
 ## 오류 코드
 `windows/src/TrayDeck.Core/Protocol/ErrorCodes.cs` — 코드·한국어 문구·해결 방법·재시도 가능 여부. 모든 오류 메시지에 correlationId 포함.
+
+---
+
+## v1.6.0 추가분
+
+### OTA 웹 번들 (`bundle.*`)
+
+| 방향 | 이름 | 내용 |
+|---|---|---|
+| HTTP | `GET https://tray-control-deck.pages.dev/api/version` | `bundle`(또는 `bundles[]`) 블록: `version`, `minNativeVersion`, `fileName`, `size`, `sha256`, `downloadUrl`, `fileCount`. `bundles[]`는 `platform`으로 고른다 |
+| Android 브리지 | `bundleState` / `bundleCheck` / `bundleApply` / `bundleRollback` / `bundleHealthy` | 현재 활성 번들·확인·적용(진행률은 `bundleProgress` 이벤트)·롤백·health 보고 |
+| IPC | `bundle.status` / `bundle.check` / `bundle.apply` / `bundle.rollback` | PC 쪽과 동일한 의미. `bundle.apply`는 다운로드→SHA-256→스테이징→원자 스왑까지 수행 |
+
+번들 ZIP 레이아웃: `bundle.json`(모든 파일의 `sha256`·`bytes`) + `deck/` + `studio/` + `themes/` + `i18n/` +
+`presets/` + `catalog/actions.json` + `catalog/tiles.json`. 적용 규칙: `minNativeVersion <= 현재 앱 버전`일 때만,
+health 2회 미보고면 직전 번들로 자동 롤백.
+
+### 기기 측 프로필 편집·복원·프리셋 (WS)
+
+| 메시지 | 요청 본문 | 결과 |
+|---|---|---|
+| `profile.edit` | `{profile, baseRevision, note}` | `profile.edit.result {ok, revision, issues[]}` — PC가 검증 후 리비전 커밋(충돌 시 실패) |
+| `deck.restore` | `{profile, name}` | `deck.restore.result {ok, profileId, issues[]}` — 새 프로필로 추가 |
+| `preset.import` | `{presetId, preset}` | `preset.import.result {ok, profileId, version, warnings[], blocked[]}` — `script.run` 등 제거 후 적용 |
+
+이 세 메시지는 프로필을 **바꾸는** 요청이므로 세션 인증이 필요하고, 엔진이 검증에 실패하면 기존 프로필을 그대로 둡니다.
+
+---
+
+## v2.0.0 추가분 — 라이브 PC (전경 앱 · 클립보드 · 믹서 · 미니뷰 · 트랙패드 · 원탭)
+
+한 쌍의 요청/응답(`live.request` → `live.result`)과 네 개의 푸시(`foreground.state`, `clipboard.state`,
+`mixer.state`, `screen.frame`)로 구성됩니다. 모든 요청은 인증된 세션에서만 처리되고, `RemotePaused`·세션 잠금은
+입력·캡처를 즉시 거부합니다.
+
+| 방향 | 이름 | 본문 | 결과 |
+|---|---|---|---|
+| C→S | `live.request` | `{op, requestId?, ...}` | `live.result {requestId, ok, ...}` |
+| S→C | `foreground.state` | `{process, title, pid, at}` | 활성 창 변경 시. 접속 직후 현재 값 1회 |
+| S→C | `clipboard.state` | `{text?, truncated?, hasImage, at}` | `clipboard.watch` 구독자에게만 |
+| S→C | `mixer.state` | `{at, master:{volume,muted}, sessions:[{process,pid,name,volume,muted}]}` | `mixer.watch` 구독자에게 1.5초 주기 |
+| S→C | `screen.frame` | `{dataUrl, w, h, bytes, ts}` 또는 `{locked:true}` / `{error}` | `screen.subscribe`한 세션에만, 최대 15fps |
+
+`op` 목록:
+
+| op | 인자 | 설명 |
+|---|---|---|
+| `foreground` | — | 현재 활성 창(폴링 백필용) |
+| `clipboard.get` | `kind: text\|image` | 이미지는 `data:image/png;base64` |
+| `clipboard.set` | `text` (≤64KiB) | PC 클립보드에 텍스트 |
+| `clipboard.setImage` | `base64` (≤8MiB PNG, data URL 허용) | PC 클립보드에 이미지 |
+| `clipboard.watch` | `on` | 변경 푸시 구독 |
+| `mixer.list` | — | 마스터 + 앱 세션(최대 24개) |
+| `mixer.set` | `process, volume?, mute?` | 실제 값으로 다시 읽어 응답 |
+| `mixer.watch` | `on` | 1.5초 주기 푸시 구독 |
+| `screen.subscribe` | `fps 1~15, quality 20~90, maxWidth 240~1920` | 캡처 루프 시작(세션당 1개) |
+| `screen.unsubscribe` / `screen.pause` | `on?` | 중지 / 일시정지 |
+| `pointer` | `kind: move\|click\|rightClick\|scroll\|dragStart\|dragEnd, dx, dy` | 초당 400 이벤트 상한, 잠금 시 거부 |
+| `key.text` | `text` (≤2000자) | SendInput 유니코드 입력(IME 없이 그대로) |
+| `key.hotkey` | `keys[]` (≤6) | `CTRL+SHIFT+ESC` 형태 |
+| `quick` | `type, args` | 화이트리스트: `system.goodnight`, `system.goodmorning`, `pc.abort`, `pc.lock`, `display.off`, `audio.master.*`, `audio.mic.mute`, `media.*`, `deck.page`, `deck.ambient` |
+| `wol.get` / `wol.set` | `mac, broadcast?` | MAC을 PC 설정에 저장(수동 주소가 NIC 자동 선택보다 우선) |
+
+`screen.frame`은 잠금 화면에서 픽셀을 보내지 않습니다(`locked:true`). 화면 캡처는 Windows에서만 지원하고,
+Linux/macOS 호스트는 `CAPABILITY_UNSUPPORTED`로 응답합니다.

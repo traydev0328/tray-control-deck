@@ -508,7 +508,8 @@ export async function EditorView(root, scope) {
 
   function actionProps(t) {
     const s = sec(tr('studio.editor.actionsTapLongPressDoubleTap'), 'zap', 1);
-    for (const [gname, label] of [['tap', tr('studio.editor.tap')], ['longPress', tr('studio.editor.longPress')], ['doubleTap', tr('studio.editor.doubleTap')]]) {
+    for (const [gname, label] of [['tap', tr('studio.editor.tap')], ['longPress', tr('studio.editor.longPress')], ['doubleTap', tr('studio.editor.doubleTap')],
+      ['swipeUp', tr('deck.edit.swipeUp')], ['swipeDown', tr('deck.edit.swipeDown')], ['swipeLeft', tr('deck.edit.swipeLeft')], ['swipeRight', tr('deck.edit.swipeRight')]]) {
       const cur = t.bindings?.[gname]?.actionId ?? null;
       const items = [[null, tr('studio.shared.none')], ...P().actions.map(a => [a.actionId, `${a.name || a.actionId} · ${a.type}${a.enabled ? '' : ' ' + tr('studio.editor.inactive')}`]), ['__new__', tr('studio.editor.createANewAction')]];
       s.append(field(label, select(items, cur, v => {
@@ -519,6 +520,20 @@ export async function EditorView(root, scope) {
       })));
     }
     props.append(s);
+    // v1.6.0 per-button behaviour: haptics and the PIN/biometric gate (both live on the tile, not on the action).
+    const be = sec(tr('deck.edit.haptic') + ' · ' + tr('deck.edit.lock'), 'shield', 1);
+    const patterns = ['none', 'light', 'short', 'double', 'heavy', 'tick', 'success', 'warning'];
+    const hapName = k => tr({ none: 'deck.haptic.none', light: 'deck.haptic.light', short: 'deck.haptic.short', double: 'deck.haptic.double', heavy: 'deck.haptic.heavy', tick: 'deck.haptic.tick', success: 'deck.haptic.success', warning: 'deck.haptic.warning' }[k]);
+    be.append(field(tr('deck.edit.haptic'), select([[null, tr('studio.shared.none')], ...patterns.map(k => [k, hapName(k)])], t.haptic?.pattern ?? null,
+      v => editTile(tr('deck.edit.haptic'), x => { x.haptic = v == null ? null : { pattern: v, intensity: x.haptic?.intensity ?? 0.8 }; }))));
+    if (t.haptic) be.append(field(tr('deck.edit.hapticStrength'), num(Math.round((t.haptic.intensity ?? 0.8) * 100), v => editTile(tr('deck.edit.hapticStrength'), x => { x.haptic = { pattern: x.haptic?.pattern ?? 'light', intensity: clamp((v ?? 80) / 100, 0, 1) }; }), { min: 0, max: 100, step: 5 })));
+    be.append(field(tr('deck.edit.lock'), toggle(tr('deck.edit.lock'), !!t.lock, on => editTile(tr('deck.edit.lock'), x => {
+      x.lock = on ? { mode: 'both', pinHash: x.lock?.pinHash ?? '', lockoutSec: x.lock?.lockoutSec ?? 60, hint: x.lock?.hint ?? null } : null;
+    }))));
+    if (t.lock) be.append(field(tr('deck.edit.lockMode'), select([['pin', tr('deck.lock.modePin')], ['biometric', tr('deck.lock.modeBio')], ['both', tr('deck.lock.modeBoth')]], t.lock.mode ?? 'both',
+      v => editTile(tr('deck.edit.lockMode'), x => { x.lock = { ...(x.lock ?? { pinHash: '', lockoutSec: 60 }), mode: v }; }))));
+    if (t.lock) be.append(dim(tr('deck.edit.pinRule') + ' · ' + tr('deck.bundle.note.4')));
+    props.append(be);
     for (const [gname, title] of [['tap', tr('studio.editor.tapAction')], ['longPress', tr('studio.editor.longPressAction')], ['doubleTap', tr('studio.editor.doubleTapAction')]]) {
       const a = P().actions.find(x => x.actionId === t.bindings?.[gname]?.actionId);
       if (a) props.append(sec(title, 'settings', 2, actionEditor(a)));

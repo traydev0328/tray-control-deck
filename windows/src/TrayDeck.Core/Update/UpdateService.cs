@@ -27,7 +27,7 @@ public sealed record UpdateCheckResult(
     bool Ok, string CurrentVersion, string? LatestVersion, bool Available, UpdateTarget? Target, UpdateTarget? OtherEdition,
     string? ReleaseUrl, string? ReleaseNotesUrl, string? ChangelogUrl, string? ManifestUrl, DateTime CheckedAtUtc, string? Error)
 {
-    public static UpdateCheckResult Error(string current, string manifestUrl, string message) =>
+    public static UpdateCheckResult Fail(string current, string manifestUrl, string message) =>
         new(false, current, null, false, null, null, null, null, null, manifestUrl, DateTime.UtcNow, message);
 }
 
@@ -142,7 +142,7 @@ public sealed class UpdateService(HttpClient? http = null)
     public async Task<UpdateCheckResult> CheckAsync(string currentVersion, string platform, string? packageId, bool english, string url, CancellationToken ct)
     {
         var (m, err) = await FetchManifestAsync(url, ct);
-        if (m is null) return UpdateCheckResult.Error(currentVersion, url, err ?? "manifest unavailable");
+        if (m is null) return UpdateCheckResult.Fail(currentVersion, url, err ?? "manifest unavailable");
         var (match, other) = ChooseTarget(m, platform, packageId, english);
         if (match is null) return new UpdateCheckResult(false, currentVersion, m.Version, false, null, null, m.ReleaseUrl, m.ReleaseNotesUrl, m.ChangelogUrl, url, DateTime.UtcNow, "no file for this platform");
         return new UpdateCheckResult(true, currentVersion, m.Version, IsNewer(currentVersion, match.Version), match, other,

@@ -60,6 +60,12 @@ const P = {
   back: '<path d="M15 5 8 12l7 7"/>',
   bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
   battery: '<rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2"/>',
+  chart: '<path d="M4 20V4M4 20h16"/><rect x="7" y="12" width="3" height="5"/><rect x="12" y="8" width="3" height="9"/><rect x="17" y="5" width="3" height="12"/>',
+  up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+  trash: '<path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>',
 };
 export function icon(name, cls = '') {
   const key = (name || '').replace(/^builtin:/, '');

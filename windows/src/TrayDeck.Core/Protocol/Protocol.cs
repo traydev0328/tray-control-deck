@@ -41,7 +41,7 @@ public static class ProtocolInfo
     public const int MaxControlMessageBytes = 64 * 1024;
     public const int MaxDepth = 16;
     public const string ServiceType = "_traydeck._tcp";
-    public const string AppVersion = "1.5.0";
+    public const string AppVersion = "2.0.0";
 }
 
 public static class MessageTypes
@@ -59,11 +59,22 @@ public static class MessageTypes
     public const string AppState = "app.state", MediaState = "media.state", MediaSpectrum = "media.spectrum", AutomationState = "automation.state";
     public const string AmbientState = "ambient.state", DeviceState = "device.state", Alert = "alert", FxAudio = "fx.audio", UpdateOffer = "update.offer";
     public const string Error = "error", Disconnect = "disconnect", ActionConfirm = "action.confirm", ProfileSelect = "profile.select";
+    /// <summary>v1.6.0: the deck's in-app editor commits a whole profile; the answer says whether it became a revision.</summary>
+    public const string ProfileEdit = "profile.edit", ProfileEditResult = "profile.edit.result";
+    /// <summary>v1.6.0: a deck backup pasted / opened on the tablet becomes a new profile on the PC.</summary>
+    public const string DeckRestore = "deck.restore", DeckRestoreResult = "deck.restore.result";
+    /// <summary>v1.6.0: a community preset import (the PC sanitises it before it becomes a profile).</summary>
+    public const string PresetImport = "preset.import", PresetImportResult = "preset.import.result";
+    /// <summary>v2.0.0: one request/response pair for the live surfaces (foreground, clipboard, mixer, screen, pointer, quick).</summary>
+    public const string LiveRequest = "live.request", LiveResult = "live.result";
+    /// <summary>v2.0.0 pushes: the PC is the authority, the deck follows.</summary>
+    public const string ForegroundState = "foreground.state", ClipboardState = "clipboard.state", MixerState = "mixer.state", ScreenFrame = "screen.frame";
 
     public static readonly HashSet<string> ClientToServer =
     [
         Hello, AuthProof, Ping, Pong, ProfileAck, ProfileNack, PageSelect, PagePin, ActionInvoke, ActionQuery, ActionCancel,
-        ControlUpdate, ControlEnd, TelemetrySubscribe, AmbientState, DeviceState, Disconnect, Error, ActionConfirm
+        ControlUpdate, ControlEnd, TelemetrySubscribe, AmbientState, DeviceState, Disconnect, Error, ActionConfirm, ProfileEdit, DeckRestore, PresetImport,
+        LiveRequest
     ];
 }
 

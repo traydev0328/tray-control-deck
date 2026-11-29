@@ -183,7 +183,8 @@ public class ThemeHubTests : IDisposable
     private static JsonObject Respond(JsonNode payload, string? query = null)
     {
         var m = typeof(ThemeHub).GetMethod("Respond", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
-        var list = new JsonObject { ["hubUrl"] = "https://hub.example", ["fetchedAt"] = DateTime.UtcNow.ToString("O"), ["payload"] = payload };
+        // The payload is reused across calls in these tests; a JsonNode can only have one parent, so clone it in.
+        var list = new JsonObject { ["hubUrl"] = "https://hub.example", ["fetchedAt"] = DateTime.UtcNow.ToString("O"), ["payload"] = payload.DeepClone() };
         return (JsonObject)m.Invoke(null, [list["hubUrl"]!.ToString(), list, query, false, false, null])!;
     }
 }

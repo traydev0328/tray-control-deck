@@ -39,12 +39,37 @@ public interface IPlatform
     INetworkInfo Network { get; }
     IAudioSpectrumSource? Spectrum { get; }
     IReadOnlyList<ISensorProvider> SensorProviders { get; }
+    /// <summary>v2.0.0: PC screen region capture for the deck's live mini-view. Unsupported platforms report it.</summary>
+    IScreenCapture Capture { get; }
+    /// <summary>v2.0.0: the PC clipboard (text + PNG image), used by the deck's one-tap clipboard tiles.</summary>
+    IClipboard Clipboard { get; }
 }
 
 public interface ISecretProtector
 {
     byte[] Protect(byte[] data);
     byte[] Unprotect(byte[] data);
+}
+
+/// <summary>v2.0.0: one captured frame. JPEG is already encoded at the requested quality.</summary>
+public sealed record CaptureFrame(byte[] Jpeg, int Width, int Height, long CapturedAtMs);
+
+public interface IScreenCapture
+{
+    bool Supported { get; }
+    /// <summary>Captures the primary monitor (or the named one), downscaled so its width ≤ maxWidth, then JPEG-encoded.</summary>
+    OpResult CaptureJpeg(string? monitor, int maxWidth, int quality, out CaptureFrame? frame);
+}
+
+public interface IClipboard
+{
+    bool Supported { get; }
+    OpResult GetText(out string? text);
+    OpResult SetText(string text);
+    OpResult GetImagePng(out byte[]? png, out int width, out int height);
+    OpResult SetImagePng(byte[] png);
+    /// <summary>Cheap change detector (sequence number / hash). Differs whenever the clipboard content changed.</summary>
+    string? Token { get; }
 }
 
 public interface IInputController
@@ -121,6 +146,15 @@ public interface IShellController
     OpResult CloseGracefully(string processName);
     OpResult Terminate(string processName);
     string? ForegroundProcessName();
+    /// <summary>v2.0.0: process + window title of the active window (null fields when unknown).</summary>
+    ForegroundWindowInfo ForegroundWindow();
+}
+
+/// <summary>v2.0.0: what the deck shows in its app chip and matches against auto-switch rules.</summary>
+public sealed record ForegroundWindowInfo(string? Process, uint? Pid, string? Title)
+{
+    public static readonly ForegroundWindowInfo Unknown = new(null, null, null);
+    public bool Known => !string.IsNullOrEmpty(Process) || !string.IsNullOrEmpty(Title);
 }
 
 public sealed record ProcInfo(int Pid, string Name, double CpuPercent, long WorkingSet, long PrivateBytes, int Threads, int Handles, DateTime? StartUtc);

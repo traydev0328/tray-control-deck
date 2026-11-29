@@ -1,88 +1,109 @@
-# TRAY Control Deck v1.5.0 — release notes
+# TRAY Control Deck v2.0.0 릴리스 노트
 
-A wireless stream deck and live monitor for your own PC. v1.5.0 adds in-app updates with cross-device handover,
-streaming-tool and universal-protocol integrations, sound-reactive themes, real haptics, Linux/macOS hosts and an
-installable iPhone/iPad web deck.
+같은 와이파이에서 PC를 무선 스트림덱·트랙패드·계기판으로 쓰는 앱입니다. **v2.0.0은 PC의 라이브 기능 9가지를 더한
+릴리스**입니다 — 실행 앱 자동 전환, 클립보드/이미지, 앱별 볼륨 믹서, 트랙패드·무선 키보드, PC 화면 미니뷰,
+원탭 굿나잇, Wake-on-LAN, 게이밍 계기판, 플러그인 SDK. 페어링 전에 화면 업데이트를 확인할 수 있는 OTA 카드도
+들어갔습니다.
 
-## In-app update (Windows, Android)
+- 웹 번들: `tray-deck-web-bundle-2.0.0.zip` — 82개 파일 · 793,384 바이트 · SHA-256 `417218caf12534e23c874e3e63eab7fb25a387fd9c1abf53e29e8d666e0c73b0`
+- 네이티브: `versionCode 11` / `versionName 2.0.0` (1.7.0의 9보다 높아야 1.7.0 위에 설치됩니다)
+- 번들 최소 앱 버전: **2.0.0** — 새 화면이 새 네이티브 브리지(전경/클립보드/믹서/미니뷰/트랙패드)를 쓰기 때문입니다.
+  앱이 2.0.0보다 낮으면 업데이트 센터가 "앱 v2.0.0 이상 필요"라고 알리고 설치를 안내합니다.
 
-- The app reads the public version manifest (`GET https://tray-control-deck.pages.dev/api/version`) and shows a banner
-  when a newer build exists. **Detection is automatic; the download only starts after you press the button.**
-- The file is hashed while it downloads and compared with the published SHA-256. A mismatch deletes the file; the
-  installer only ever sees a verified one.
-- When the PC downloads an update it also fetches the matching Android APK (tablet and phone of the same edition).
-  A connected device whose version is lower is offered that file over the LAN (`/v1/update/<file>`, token required) and
-  installs it after the same hash check — the tablet does not need an internet path of its own.
-- The tablet/phone does the same for itself when it has a network path, with the same approval-first rule.
+## 1. 🪟 PC 실행 앱 자동 전환
 
-## What's new after the update
+- PC에서 창을 바꾸면 상단 칩이 새 앱 이름으로 바뀌고, **자동 전환 규칙**(키워드 → 페이지)에 맞춰 덱이 슬라이드로 넘어갑니다.
+- v1.7은 태블릿이 3·6·15초마다 물어보는 방식이었고, 앱에 그 API가 없으면 "없다"고 표시했습니다. 이제 PC가 **바뀌는 순간**
+  `foreground.state`로 알려 주므로 체감 지연이 없습니다. 페이지를 고정(PIN)한 동안에는 화면을 바꾸지 않습니다.
+- 칩을 누르면 현재 앱 이름·창 제목과 규칙 관리 버튼이 나옵니다.
 
-The first launch of a new version shows an animated patch-notes overlay (staggered cards, glow, particles; disabled
-under reduced motion) in Studio and on the deck, in all four languages. Settings › About (Studio) and the deck's
-settings sheet can open it again at any time.
+## 2. 📋 클립보드 · 이미지 원탭 양방향
 
-## Live integrations
+- 텍스트: 태블릿에서 적어 **PC로 보내기**, PC에서 복사한 것을 **가져오기**. 받은 텍스트는 태블릿 클립보드에도 들어가
+  다른 앱에 붙여넣을 수 있습니다.
+- 이미지: 사진을 골라 PC 클립보드로 보내고(4MB까지), PC에서 복사한 이미지를 미리보기로 받아옵니다.
+- PC가 잠겨 있거나 다른 프로그램이 클립보드를 점유하면 실패 이유를 그대로 표시합니다(최대 6회 재시도).
 
-- **OBS (obs-websocket v5)**: scene, stream, recording and microphone state are read from OBS and can be bound to tiles;
-  actions switch scene (by name or next/previous), toggle stream/record and mute the configured microphone input.
-- **Discord**: mute and deafen are read from and written to the Discord desktop client over its local RPC pipe. This
-  needs a Discord application client ID (Studio › Settings); without it the existing global-hotkey actions still work.
-  Nothing leaves the machine — the pipe is local.
-- **Windows media (SMTC)**: now-playing status, title, artist, album, position and duration are sensors
-  (`media.playing`, `media.title`, …), so a tile can show the current song; play/pause/next/previous were already actions.
+## 3. 🎚️ 앱별 실시간 볼륨 믹서
 
-## Universal protocols (Bitfocus Companion / Macro Deck style)
+- 재생 중인 앱마다 슬라이더·음소거·퍼센트가 나옵니다. 값은 Windows에서 **다시 읽은 실제 값**이고, 1.5초마다 푸시되어
+  다른 곳에서 볼륨을 바꿔도 따라옵니다. 슬라이더는 0.5초 감속 애니메이션으로 부드럽게 이동합니다.
+- 마스터 볼륨과 마스터 음소거도 같은 시트에서.
 
-Five new actions reach anything that speaks a common protocol:
+## 4. 🖱️ 트랙패드 · 무선 키보드
 
-| action | what it does |
+- 화면 전체가 트랙패드입니다. **한 손가락 이동 · 탭=클릭 · 두 손가락 탭=오른쪽 클릭 · 두 손가락 밀기=스크롤 ·
+  길게 누른 채 이동=드래그**. 손가락 궤적과 탭 리플이 그려집니다.
+- 오른쪽에 ESC·TAB·WIN·ENTER·Backspace, CTRL/ALT/SHIFT 보조키, 방향키, 미디어키, 텍스트 입력란이 있습니다.
+  한글도 그대로 PC에 입력됩니다(IME 없이 유니코드 전송).
+- 잠금 화면·관리자 권한 창(UIPI)에서는 입력이 실패하며, 그 이유를 표시합니다. 초당 400 이벤트로 제한됩니다.
+
+## 5. 🖥️ PC 화면 미니뷰
+
+- PC 화면을 1~15fps·화질 20~90%로 받아 작게 띄웁니다. 게임 로딩, 렌더 진행, 발표 화면 확인용입니다.
+- 잠금 화면에서는 픽셀을 보내지 않습니다. 캡처는 Windows에서만 지원합니다(Linux/macOS 호스트는 미지원 응답).
+
+## 6. 🌙 원탭 굿나잇
+
+- 소리 끄기(볼륨 0 + 음소거) · 모니터 끄기 · PC 잠금 · 종료 예약(5/10/30/60분)을 한 번에. 필요한 항목만 남길 수 있습니다.
+- 실행하면 단계별 성공/실패를 `완료`/`일부만 적용`으로 보여 주고, 종료를 예약했으면 **종료 취소** 버튼이 나타납니다.
+- `system.goodnight`은 동작 카탈로그에도 들어가 일반 버튼에 연결할 수 있습니다.
+
+## 7. ⚡ PC 켜기 (Wake-on-LAN)
+
+- PC가 꺼져 있어도 같은 네트워크에서 매직 패킷을 보내 켭니다. MAC·브로드캐스트 주소는 PC에 연결했을 때 자동 저장되고,
+  직접 입력해 기기에 저장할 수도 있습니다(PC 설정에도 저장되어 다음에 그 값을 씁니다).
+- 전송 중에는 파형 펄스가 퍼지고, **실제 부팅 확인은 인증 재연결로만** 판정합니다. 확인되지 않으면 그렇게 말합니다.
+
+## 8. 📊 PC 게이밍 계기판
+
+- CPU·GPU 사용률, GPU 온도, RAM, FPS, 프레임타임을 6개 게이지로. 열 때 게이지가 한 번 스윕하고, 값이 바뀌면 바늘이
+  감속 곡선으로 따라갑니다.
+- 아래에 프레임타임 그래프, 네트워크 업/다운, VRAM, 1% Low, GPU 전력, 업타임·CPU 온도·디스크, 상위 프로세스.
+- FPS는 PresentMon이 관리자·ETW 권한을 얻었을 때만 나오며, 없으면 "FPS 데이터 없음"이라고 표시합니다.
+
+## 9. 🧩 플러그인 SDK
+
+- `plugins/<id>/plugin.json` 한 폴더로 나만의 버튼을 추가합니다. `scripts/plugins-build.py`가 `plugins.js`를 만들고,
+  다음 화면 번들에 포함됩니다(앱 재설치 불필요).
+- 플러그인 버튼은 **허용된 엔진 동작**(볼륨·미디어·단축키·잠금·페이지 이동·굿나잇 등)·페이지 이동·클립보드·대기만
+  실행할 수 있습니다. 프로세스 종료·스크립트 실행·프로그램 실행은 일반 버튼의 확인/PIN 게이트를 거쳐야 하므로
+  플러그인이 몰래 할 수 없습니다.
+- 형식: `docs/PLUGIN_SDK.md`, 스키마: `protocol/plugin.schema.json`, 샘플: `plugins/sample-focus`(집중 세트).
+
+## ➕ 접속 전 화면 업데이트 확인 · 웹사이트
+
+- 페어링 화면에 **앱/화면 버전**, `확인` 버튼, 받을 수 있는 화면의 버전·크기, `지금 적용`(진행률), 웹사이트·릴리스 노트
+  링크가 있습니다. PC 없이도 최신 화면을 먼저 받아 둘 수 있습니다.
+
+## 🎬 애니메이션
+
+- 타일 탭 스프링·팝, 시트/모달 진입·퇴장, 페이지 슬라이드, 트랙패드 궤적·리플, 믹서 바 감속, 게이지 스윕,
+  굿나잇·WOL 펄스. 모두 `transform`/`opacity` 합성만 사용하며 `prefers-reduced-motion` 또는 설정 › 애니메이션 줄이기에서
+  전부 꺼집니다.
+
+## 🔤 언어
+
+- 한국어 · English · 日本語 · 简体中文. 새 화면 문구 145개와 패치노트 18개를 4개 언어로 번역했습니다.
+
+## ✅ 검증 (정직한 구분)
+
+| 항목 | 결과 |
 |---|---|
-| `net.http` | GET/POST/PUT/PATCH/DELETE with headers and a text or JSON body; expected status; 64 KiB cap |
-| `net.ws` | connect, send a message, optionally read one reply, close |
-| `net.osc` | OSC 1.0 message over UDP (int32 / float32 / string arguments) for lighting and audio consoles |
-| `net.udp` | raw UDP packet (text or hex) |
-| `smarthome.ha` | Home Assistant service call (lights, switches, scenes) with a long-lived token kept in engine settings |
+| C# Roslyn 컴파일 | `TrayDeck.Core` + 테스트 프로젝트 **오류 0** (경고 2건은 v1.6.0부터 있던 nullable 경고) |
+| C# 단위 테스트 | **173케이스 전부 통과** — 그중 `DeckV18Tests` 23케이스(굿나잇 계획·MAC 정규화·WOL 패킷·클립보드 미리보기·입력 예산·프로토콜·카탈로그) |
+| UI Playwright | v2.0.0 화면: 데스크톱 18 + 모바일 6, 모든 상호작용 통과, JS 오류 0 / v1.6.0 회귀 화면 16개도 그대로 통과 |
+| OTA 번들 | `build-web-bundle.py --check` 일치 (82 파일 · 793,384바이트 · `417218ca…c73b0`) |
+| i18n | `i18n-check.py` 4개 언어 2,396키 — 키·플레이스홀더·미번역·생성물 모두 통과 |
+| APK / EXE | **이 환경에서는 빌드하지 않았습니다.** GitHub Actions(`release-build.yml`)에서만 생성됩니다 |
+| Windows/안드로이드 실기기 | **미검증** — 클립보드·캡처·SendInput·Core Audio는 실기기 확인이 필요합니다 |
 
-## Sound-reactive themes and haptics
+`dotnet restore`가 이 샌드박스에서 MSBuild 노드 단계에 멈춰 `dotnet test` 대신 Roslyn(csc)으로 같은 소스를 컴파일하고
+테스트 메서드를 직접 실행했습니다. CI에서는 `dotnet test`로 그대로 돌아갑니다.
 
-- The engine measures the WASAPI loopback level and peak, detects beats and pushes a throttled `fx.audio` frame to
-  subscribed decks (interval configurable 16–500 ms, on/off switch). Themes declare `fx.audio` (on, strength, mode:
-  level/beat/pulse) and the runtime turns the level into glow, pulses and beat rings. The theme studio previews it live
-  (or with an explicit demo pulse when audio analysis is not consented).
-- Haptics use `VibrationEffect` patterns per gesture (tap, tick, long press, confirm, reject, macro finished) with an
-  amplitude/strength slider and an on/off switch; devices without amplitude control fall back to
-  `HapticFeedbackConstants`.
+## 업데이트 방법
 
-## Languages
-
-Korean, English, Japanese and Simplified Chinese are complete for everything the web UIs render (Studio HTML UI, deck
-player UI, patch notes, update dialogs). The engine's tray menu, validation messages, weather descriptions, theme-pack
-errors and the Android native status/diagnostics texts use the same catalogue (see the coverage note below). The
-Japanese "connected" label is now 接続済み everywhere (it was 接続中 next to "connecting").
-
-## Linux, macOS and iPhone/iPad
-
-- **Linux and macOS hosts**: the same engine core is published for `linux-x64` and `osx-arm64` as a self-contained
-  console host with a browser Studio (`https://<lan-ip>:43728/studio/`) and an installable web deck
-  (`https://<lan-ip>:43728/deck/`). OS features are available only through tools that are actually installed
-  (xdg-open/open, systemctl/pmset, playerctl, wpctl/pactl, brightnessctl); the rest report CAPABILITY_UNSUPPORTED.
-- **iPhone/iPad (PWA)**: open `/deck` in Safari, accept the engine's certificate once, then "Add to Home Screen". It runs
-  full screen and speaks the same deck protocol (pairing with the PC's short code, profile sync, actions, telemetry).
-  Browsers cannot pin a TLS key, so this view relies on HTTPS plus the per-device token; that difference is shown in the
-  pairing screen. **No `.ipa` is produced** — that needs an Apple Developer signing certificate.
-
-## Verification status (please read)
-
-- `scripts/i18n-build.py` and `scripts/i18n-check.py`: 6/6 PASS (1,864 keys × 4 languages, no Hangul left in the web
-  UIs, generated modules current).
-- Unit tests: the .NET suite (including new tests for update target selection, version comparison and hash verification)
-  and the Android JVM tests run in CI.
-- These artifacts are built by GitHub Actions on `windows-latest`, `ubuntu-latest` and `macos-latest`; the run's own log
-  and `SHA256SUMS.txt` are the record of what was produced.
-- Windows installers are **not code-signed** (SmartScreen may warn). APKs are signed with the developer release key when
-  the `ANDROID_KEYSTORE_BASE64` / `KEYSTORE_PROPERTIES` secrets exist; otherwise they are **test-signed with the debug
-  key** and the job summary says so — a test-signed APK cannot replace an install made with the release key.
-- The Linux/macOS host and the web deck are compiled and packaged by CI but have not been run on real hardware here.
-  The Windows-only features (SendInput, DDC/CI, NVML, PresentMon, WASAPI analysis) stay Windows-only by design.
-- Engine-side texts that have not been converted to the catalogue yet, and the classic WPF fallback window, still show
-  Korean. `scripts/i18n-source-coverage.py` prints the exact numbers for the commit being released.
+1. 앱 업데이트 센터(설정 › 앱·화면 번들) 또는 페어링 화면의 `화면 업데이트 확인`에서 v2.0.0 번들을 받습니다.
+   새 화면이 뜨지 않으면 이전 화면으로 자동 롤백됩니다.
+2. 네이티브 기능(전경 감지·클립보드·캡처·SendInput)은 앱 2.0.0이 필요합니다. GitHub Release의 APK/설치 파일을 설치하면
+   페어링과 설정은 그대로 유지됩니다.

@@ -1,0 +1,1281 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-11-28",
+  "presets": [
+    {
+      "id": "game-night",
+      "name": "GAME NIGHT",
+      "names": {
+        "ko": "게임 나이트",
+        "en": "GAME NIGHT",
+        "ja": "ゲームナイト",
+        "zh-CN": "游戏之夜"
+      },
+      "author": "TRAY",
+      "description": "Launch, mute, Discord, scene switching and a live FPS/CPU/GPU dashboard for a gaming session.",
+      "descriptions": {
+        "ko": "게임 실행·음소거·디스코드·장면 전환과 FPS/CPU/GPU 계기판을 한 화면에 모았습니다.",
+        "ja": "ゲーム起動・ミュート・Discord・シーン切替と FPS/CPU/GPU 計器を1画面にまとめました。",
+        "zh-CN": "将启动游戏、静音、Discord、场景切换与 FPS/CPU/GPU 仪表集中在一屏。"
+      },
+      "tags": [
+        "fps",
+        "dashboard",
+        "discord"
+      ],
+      "category": "game",
+      "downloads": 0,
+      "profile": {
+        "schemaVersion": 1,
+        "profileId": "preset-game",
+        "revision": 0,
+        "name": "GAME NIGHT",
+        "homePageId": "main",
+        "loopPages": true,
+        "settings": {
+          "animationLevel": "standard",
+          "longPressMs": 500,
+          "doubleTapMs": 280,
+          "haptics": true,
+          "performance": "auto",
+          "audioReactive": "pc"
+        },
+        "ambient": {
+          "enabled": true,
+          "timeoutSec": 300,
+          "mode": "clock",
+          "themeId": "futuristic"
+        },
+        "pages": [
+          {
+            "pageId": "main",
+            "name": "GAME",
+            "order": 0,
+            "themeId": "gamer-pro",
+            "grid": {
+              "columns": 5,
+              "rows": 3
+            },
+            "tiles": [
+              {
+                "tileId": "gm-launch",
+                "kind": "action",
+                "row": 0,
+                "col": 0,
+                "rowSpan": 2,
+                "colSpan": 2,
+                "label": "GAME",
+                "iconRef": "gamepad",
+                "style": {
+                  "accent": "#5b8cff"
+                },
+                "bindings": {
+                  "tap": {
+                    "actionId": "g-launch"
+                  }
+                },
+                "debounceMs": 250,
+                "haptic": {
+                  "pattern": "heavy",
+                  "intensity": 0.9
+                }
+              },
+              {
+                "tileId": "gm-mute",
+                "kind": "action",
+                "row": 0,
+                "col": 2,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "MUTE",
+                "iconRef": "mute",
+                "style": {
+                  "accent": "#ff5a64"
+                },
+                "bindings": {
+                  "tap": {
+                    "actionId": "g-mute"
+                  }
+                },
+                "debounceMs": 250,
+                "haptic": {
+                  "pattern": "light",
+                  "intensity": 0.7
+                }
+              },
+              {
+                "tileId": "gm-mic",
+                "kind": "action",
+                "row": 0,
+                "col": 3,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "DISCORD",
+                "iconRef": "mic",
+                "style": {
+                  "accent": "#3fd6e0"
+                },
+                "bindings": {
+                  "tap": {
+                    "actionId": "g-discord"
+                  }
+                },
+                "debounceMs": 250
+              },
+              {
+                "tileId": "gm-scene",
+                "kind": "action",
+                "row": 0,
+                "col": 4,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "SCENE",
+                "iconRef": "record",
+                "style": {},
+                "bindings": {
+                  "tap": {
+                    "actionId": "g-scene"
+                  }
+                },
+                "debounceMs": 250
+              },
+              {
+                "tileId": "gm-shot",
+                "kind": "action",
+                "row": 1,
+                "col": 4,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "SHOT",
+                "iconRef": "camera",
+                "style": {},
+                "bindings": {
+                  "tap": {
+                    "actionId": "g-shot"
+                  }
+                },
+                "debounceMs": 250
+              },
+              {
+                "tileId": "gm-dash",
+                "kind": "dashboard",
+                "row": 1,
+                "col": 2,
+                "rowSpan": 2,
+                "colSpan": 2,
+                "label": "",
+                "iconRef": "activity",
+                "style": {},
+                "bindings": {},
+                "debounceMs": 250,
+                "dashboard": {
+                  "windowSec": 60,
+                  "countUp": true,
+                  "items": [
+                    {
+                      "sensorId": "cpu.usage.total",
+                      "label": "CPU",
+                      "unit": "%",
+                      "style": "line",
+                      "min": 0,
+                      "max": 100
+                    },
+                    {
+                      "sensorId": "gpu.nv.0.load",
+                      "label": "GPU",
+                      "unit": "%",
+                      "style": "line",
+                      "min": 0,
+                      "max": 100
+                    },
+                    {
+                      "sensorId": "game.fps",
+                      "label": "FPS",
+                      "unit": "",
+                      "style": "line"
+                    },
+                    {
+                      "sensorId": "gpu.nv.0.temp",
+                      "label": "TEMP",
+                      "unit": "°C",
+                      "style": "gauge"
+                    }
+                  ]
+                }
+              },
+              {
+                "tileId": "gm-slider",
+                "kind": "slider",
+                "row": 2,
+                "col": 0,
+                "rowSpan": 1,
+                "colSpan": 2,
+                "label": "VOLUME",
+                "iconRef": "volume",
+                "style": {},
+                "bindings": {},
+                "debounceMs": 250,
+                "control": {
+                  "target": "audio.master",
+                  "min": 0,
+                  "max": 100,
+                  "step": 1,
+                  "vertical": false
+                }
+              },
+              {
+                "tileId": "gm-power",
+                "kind": "action",
+                "row": 2,
+                "col": 4,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "POWER",
+                "iconRef": "power",
+                "style": {
+                  "accent": "#ff5a64"
+                },
+                "bindings": {
+                  "tap": {
+                    "actionId": "g-shutdown"
+                  }
+                },
+                "debounceMs": 250,
+                "haptic": {
+                  "pattern": "warning",
+                  "intensity": 1.0
+                },
+                "lock": {
+                  "mode": "both",
+                  "pinHash": "",
+                  "lockoutSec": 60,
+                  "hint": ""
+                }
+              }
+            ]
+          },
+          {
+            "pageId": "system",
+            "name": "SYSTEM",
+            "order": 1,
+            "themeId": "deep-space",
+            "grid": {
+              "columns": 5,
+              "rows": 3
+            },
+            "tiles": [
+              {
+                "tileId": "gs-cpu",
+                "kind": "sensor",
+                "row": 0,
+                "col": 0,
+                "rowSpan": 1,
+                "colSpan": 2,
+                "label": "CPU",
+                "iconRef": "chip",
+                "style": {},
+                "bindings": {},
+                "debounceMs": 250,
+                "sensor": {
+                  "sensorIds": [
+                    "cpu.usage.total"
+                  ],
+                  "display": "line",
+                  "min": 0,
+                  "max": 100,
+                  "windowSec": 60
+                }
+              },
+              {
+                "tileId": "gs-gpu",
+                "kind": "sensor",
+                "row": 0,
+                "col": 2,
+                "rowSpan": 1,
+                "colSpan": 2,
+                "label": "GPU",
+                "iconRef": "chip",
+                "style": {},
+                "bindings": {},
+                "debounceMs": 250,
+                "sensor": {
+                  "sensorIds": [
+                    "gpu.nv.0.load"
+                  ],
+                  "display": "line",
+                  "min": 0,
+                  "max": 100,
+                  "windowSec": 60
+                }
+              },
+              {
+                "tileId": "gs-home",
+                "kind": "action",
+                "row": 0,
+                "col": 4,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "HOME",
+                "iconRef": "home",
+                "style": {},
+                "bindings": {
+                  "tap": {
+                    "actionId": "g-page-main"
+                  }
+                },
+                "debounceMs": 250
+              },
+              {
+                "tileId": "gs-restart",
+                "kind": "action",
+                "row": 1,
+                "col": 3,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "RESTART",
+                "iconRef": "refresh",
+                "style": {
+                  "accent": "#ff5a64"
+                },
+                "bindings": {
+                  "tap": {
+                    "actionId": "g-restart"
+                  }
+                },
+                "debounceMs": 250
+              },
+              {
+                "tileId": "gs-shutdown",
+                "kind": "action",
+                "row": 1,
+                "col": 4,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "OFF",
+                "iconRef": "power",
+                "style": {
+                  "accent": "#ff5a64"
+                },
+                "bindings": {
+                  "tap": {
+                    "actionId": "g-shutdown"
+                  }
+                },
+                "debounceMs": 250
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "actionId": "g-launch",
+            "type": "app.launch",
+            "name": "Launch game",
+            "args": {
+              "path": ""
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "g-mute",
+            "type": "audio.master.mute",
+            "name": "Mute",
+            "args": {
+              "mode": "toggle"
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "g-discord",
+            "type": "discord.voice.mute",
+            "name": "Discord mic",
+            "args": {
+              "mode": "toggle"
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "g-scene",
+            "type": "obs.scene",
+            "name": "Scene",
+            "args": {
+              "scene": ""
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "g-shot",
+            "type": "system.screenshot",
+            "name": "Screenshot",
+            "args": {},
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "g-lock",
+            "type": "pc.lock",
+            "name": "Lock PC",
+            "args": {},
+            "enabled": true,
+            "riskClass": "medium",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "g-shutdown",
+            "type": "pc.shutdown",
+            "name": "Shut down",
+            "args": {
+              "countdownSec": 30
+            },
+            "enabled": true,
+            "riskClass": "high",
+            "confirm": true,
+            "countdownSec": 5
+          },
+          {
+            "actionId": "g-restart",
+            "type": "pc.restart",
+            "name": "Restart",
+            "args": {
+              "countdownSec": 30
+            },
+            "enabled": true,
+            "riskClass": "high",
+            "confirm": true,
+            "countdownSec": 5
+          },
+          {
+            "actionId": "g-page-main",
+            "type": "deck.page",
+            "name": "Main page",
+            "args": {
+              "pageId": "main"
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "g-page-sys",
+            "type": "deck.page",
+            "name": "System page",
+            "args": {
+              "pageId": "system"
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          }
+        ],
+        "macros": [],
+        "rules": [],
+        "alerts": [],
+        "themes": []
+      }
+    },
+    {
+      "id": "stream-deck",
+      "name": "STREAM DECK",
+      "names": {
+        "ko": "방송 덱",
+        "en": "STREAM DECK",
+        "ja": "配信デッキ",
+        "zh-CN": "直播面板"
+      },
+      "author": "TRAY",
+      "description": "OBS scenes, record/live, mic mute, deafen and an upload meter for a stream.",
+      "descriptions": {
+        "ko": "OBS 장면·녹화·방송·마이크 음소거와 업로드 계기판으로 방송을 운영합니다.",
+        "ja": "OBS のシーン・録画・配信・マイクミュートとアップロード計器で配信を運用します。",
+        "zh-CN": "用 OBS 场景、录制、开播、麦克风静音与上传仪表管理直播。"
+      },
+      "tags": [
+        "obs",
+        "streaming",
+        "audio"
+      ],
+      "category": "stream",
+      "downloads": 0,
+      "profile": {
+        "schemaVersion": 1,
+        "profileId": "preset-stream",
+        "revision": 0,
+        "name": "STREAM DECK",
+        "homePageId": "main",
+        "loopPages": false,
+        "settings": {
+          "animationLevel": "advanced",
+          "longPressMs": 450,
+          "doubleTapMs": 260,
+          "haptics": true,
+          "performance": "auto",
+          "audioReactive": "pc"
+        },
+        "ambient": {
+          "enabled": true,
+          "timeoutSec": 600,
+          "mode": "media",
+          "themeId": "aurora"
+        },
+        "pages": [
+          {
+            "pageId": "main",
+            "name": "LIVE",
+            "order": 0,
+            "themeId": "aurora",
+            "grid": {
+              "columns": 5,
+              "rows": 3
+            },
+            "tiles": [
+              {
+                "tileId": "st-scene",
+                "kind": "action",
+                "row": 0,
+                "col": 0,
+                "rowSpan": 1,
+                "colSpan": 2,
+                "label": "SCENE",
+                "iconRef": "video",
+                "style": {
+                  "accent": "#b26bff"
+                },
+                "bindings": {
+                  "tap": {
+                    "actionId": "s-scene"
+                  },
+                  "swipeLeft": {
+                    "actionId": "s-scene-back"
+                  }
+                },
+                "debounceMs": 250,
+                "haptic": {
+                  "pattern": "double",
+                  "intensity": 0.8
+                }
+              },
+              {
+                "tileId": "st-rec",
+                "kind": "action",
+                "row": 0,
+                "col": 2,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "REC",
+                "iconRef": "record",
+                "style": {
+                  "accent": "#ff5a64"
+                },
+                "bindings": {
+                  "tap": {
+                    "actionId": "s-record"
+                  }
+                },
+                "debounceMs": 250
+              },
+              {
+                "tileId": "st-live",
+                "kind": "action",
+                "row": 0,
+                "col": 3,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "LIVE",
+                "iconRef": "bolt",
+                "style": {
+                  "accent": "#37d58a"
+                },
+                "bindings": {
+                  "tap": {
+                    "actionId": "s-stream"
+                  }
+                },
+                "debounceMs": 250
+              },
+              {
+                "tileId": "st-mic",
+                "kind": "action",
+                "row": 0,
+                "col": 4,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "MIC",
+                "iconRef": "mic",
+                "style": {
+                  "accent": "#3fd6e0"
+                },
+                "bindings": {
+                  "tap": {
+                    "actionId": "s-mic"
+                  }
+                },
+                "debounceMs": 250
+              },
+              {
+                "tileId": "st-deafen",
+                "kind": "action",
+                "row": 1,
+                "col": 2,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "DEAFEN",
+                "iconRef": "mute",
+                "style": {},
+                "bindings": {
+                  "tap": {
+                    "actionId": "s-discord"
+                  }
+                },
+                "debounceMs": 250
+              },
+              {
+                "tileId": "st-chat",
+                "kind": "action",
+                "row": 1,
+                "col": 3,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "CHAT",
+                "iconRef": "globe",
+                "style": {},
+                "bindings": {
+                  "tap": {
+                    "actionId": "s-browser"
+                  }
+                },
+                "debounceMs": 250
+              },
+              {
+                "tileId": "st-ambient",
+                "kind": "action",
+                "row": 1,
+                "col": 4,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "AMBIENT",
+                "iconRef": "moon",
+                "style": {},
+                "bindings": {
+                  "tap": {
+                    "actionId": "s-ambient"
+                  }
+                },
+                "debounceMs": 250
+              },
+              {
+                "tileId": "st-dash",
+                "kind": "dashboard",
+                "row": 1,
+                "col": 0,
+                "rowSpan": 2,
+                "colSpan": 2,
+                "label": "",
+                "iconRef": "activity",
+                "style": {},
+                "bindings": {},
+                "debounceMs": 250,
+                "dashboard": {
+                  "windowSec": 120,
+                  "countUp": true,
+                  "items": [
+                    {
+                      "sensorId": "cpu.usage.total",
+                      "label": "CPU",
+                      "unit": "%",
+                      "style": "line",
+                      "min": 0,
+                      "max": 100
+                    },
+                    {
+                      "sensorId": "gpu.nv.0.load",
+                      "label": "GPU",
+                      "unit": "%",
+                      "style": "line",
+                      "min": 0,
+                      "max": 100
+                    },
+                    {
+                      "sensorId": "mem.load",
+                      "label": "RAM",
+                      "unit": "%",
+                      "style": "bar",
+                      "min": 0,
+                      "max": 100
+                    },
+                    {
+                      "sensorId": "net.total.tx",
+                      "label": "UPLOAD",
+                      "unit": "B/s",
+                      "style": "line"
+                    }
+                  ]
+                }
+              },
+              {
+                "tileId": "st-fader",
+                "kind": "dial",
+                "row": 2,
+                "col": 2,
+                "rowSpan": 1,
+                "colSpan": 3,
+                "label": "MIC LEVEL",
+                "iconRef": "volume",
+                "style": {},
+                "bindings": {},
+                "debounceMs": 250,
+                "control": {
+                  "target": "audio.app",
+                  "targetArg": "obs64",
+                  "min": 0,
+                  "max": 100,
+                  "step": 1
+                }
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "actionId": "s-scene",
+            "type": "obs.scene.step",
+            "name": "Next scene",
+            "args": {
+              "step": 1
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "s-record",
+            "type": "obs.record",
+            "name": "Record",
+            "args": {
+              "mode": "toggle"
+            },
+            "enabled": true,
+            "riskClass": "medium",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "s-stream",
+            "type": "obs.stream",
+            "name": "Go live",
+            "args": {
+              "mode": "toggle"
+            },
+            "enabled": true,
+            "riskClass": "high",
+            "confirm": true,
+            "countdownSec": 5
+          },
+          {
+            "actionId": "s-mic",
+            "type": "obs.mute",
+            "name": "Mic mute",
+            "args": {
+              "mode": "toggle"
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "s-discord",
+            "type": "discord.voice.deafen",
+            "name": "Deafen",
+            "args": {
+              "mode": "toggle"
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "s-browser",
+            "type": "url.open",
+            "name": "Chat",
+            "args": {
+              "url": "https://"
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "s-ambient",
+            "type": "deck.ambient",
+            "name": "Ambient",
+            "args": {},
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "s-page-main",
+            "type": "deck.page",
+            "name": "Main page",
+            "args": {
+              "pageId": "main"
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "s-scene-back",
+            "type": "obs.scene.step",
+            "name": "Previous scene",
+            "args": {
+              "step": -1
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          }
+        ],
+        "macros": [],
+        "rules": [],
+        "alerts": [],
+        "themes": []
+      }
+    },
+    {
+      "id": "code-mode",
+      "name": "CODE MODE",
+      "names": {
+        "ko": "코드 모드",
+        "en": "CODE MODE",
+        "ja": "コードモード",
+        "zh-CN": "编程模式"
+      },
+      "author": "TRAY",
+      "description": "Terminal, editor, preview, screenshot and a TODO page with live CPU/RAM/network.",
+      "descriptions": {
+        "ko": "터미널·에디터·미리보기·스크린샷과 TODO 페이지, 실시간 CPU/RAM/네트워크 계기판.",
+        "ja": "ターミナル・エディタ・プレビュー・スクリーンショットと TODO ページ、CPU/RAM/ネットワーク計器。",
+        "zh-CN": "终端、编辑器、预览、截图与 TODO 页面，以及实时 CPU/内存/网络仪表。"
+      },
+      "tags": [
+        "coding",
+        "minimal",
+        "todo"
+      ],
+      "category": "coding",
+      "downloads": 0,
+      "profile": {
+        "schemaVersion": 1,
+        "profileId": "preset-coding",
+        "revision": 0,
+        "name": "CODE MODE",
+        "homePageId": "main",
+        "loopPages": false,
+        "settings": {
+          "animationLevel": "light",
+          "longPressMs": 500,
+          "doubleTapMs": 280,
+          "haptics": true,
+          "performance": "eco",
+          "audioReactive": "off"
+        },
+        "ambient": {
+          "enabled": false,
+          "timeoutSec": 900,
+          "mode": "clock",
+          "themeId": "mono-minimal"
+        },
+        "pages": [
+          {
+            "pageId": "main",
+            "name": "CODE",
+            "order": 0,
+            "themeId": "mono-minimal",
+            "grid": {
+              "columns": 5,
+              "rows": 3
+            },
+            "tiles": [
+              {
+                "tileId": "cd-term",
+                "kind": "action",
+                "row": 0,
+                "col": 0,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "TERM",
+                "iconRef": "terminal",
+                "style": {},
+                "bindings": {
+                  "tap": {
+                    "actionId": "c-term"
+                  }
+                },
+                "debounceMs": 250
+              },
+              {
+                "tileId": "cd-code",
+                "kind": "action",
+                "row": 0,
+                "col": 1,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "EDITOR",
+                "iconRef": "code",
+                "style": {},
+                "bindings": {
+                  "tap": {
+                    "actionId": "c-code"
+                  }
+                },
+                "debounceMs": 250
+              },
+              {
+                "tileId": "cd-browser",
+                "kind": "action",
+                "row": 0,
+                "col": 2,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "PREVIEW",
+                "iconRef": "globe",
+                "style": {},
+                "bindings": {
+                  "tap": {
+                    "actionId": "c-browser"
+                  }
+                },
+                "debounceMs": 250
+              },
+              {
+                "tileId": "cd-build",
+                "kind": "action",
+                "row": 0,
+                "col": 3,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "BUILD",
+                "iconRef": "hammer",
+                "style": {
+                  "accent": "#f5b23c"
+                },
+                "bindings": {
+                  "tap": {
+                    "actionId": "c-build"
+                  }
+                },
+                "debounceMs": 250,
+                "haptic": {
+                  "pattern": "warning"
+                },
+                "lock": {
+                  "mode": "both",
+                  "pinHash": "",
+                  "lockoutSec": 60,
+                  "hint": ""
+                }
+              },
+              {
+                "tileId": "cd-shot",
+                "kind": "action",
+                "row": 0,
+                "col": 4,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "SHOT",
+                "iconRef": "camera",
+                "style": {},
+                "bindings": {
+                  "tap": {
+                    "actionId": "c-shot"
+                  }
+                },
+                "debounceMs": 250
+              },
+              {
+                "tileId": "cd-note",
+                "kind": "note",
+                "row": 1,
+                "col": 0,
+                "rowSpan": 2,
+                "colSpan": 3,
+                "label": "",
+                "iconRef": "note",
+                "style": {},
+                "bindings": {},
+                "debounceMs": 250,
+                "widget": {
+                  "text": "# today\n- [ ] review PR\n- [ ] ship v1.6.0\n",
+                  "align": "left"
+                }
+              },
+              {
+                "tileId": "cd-dash",
+                "kind": "dashboard",
+                "row": 1,
+                "col": 3,
+                "rowSpan": 2,
+                "colSpan": 2,
+                "label": "",
+                "iconRef": "activity",
+                "style": {},
+                "bindings": {},
+                "debounceMs": 250,
+                "dashboard": {
+                  "windowSec": 60,
+                  "countUp": true,
+                  "items": [
+                    {
+                      "sensorId": "cpu.usage.total",
+                      "label": "CPU",
+                      "unit": "%",
+                      "style": "line",
+                      "min": 0,
+                      "max": 100
+                    },
+                    {
+                      "sensorId": "mem.load",
+                      "label": "RAM",
+                      "unit": "%",
+                      "style": "bar",
+                      "min": 0,
+                      "max": 100
+                    },
+                    {
+                      "sensorId": "net.total.rx",
+                      "label": "NET",
+                      "unit": "B/s",
+                      "style": "line"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "pageId": "notes",
+            "name": "NOTES",
+            "order": 1,
+            "themeId": "paper-note",
+            "grid": {
+              "columns": 5,
+              "rows": 3
+            },
+            "tiles": [
+              {
+                "tileId": "cn-list",
+                "kind": "note",
+                "row": 0,
+                "col": 0,
+                "rowSpan": 3,
+                "colSpan": 3,
+                "label": "",
+                "iconRef": "note",
+                "style": {},
+                "bindings": {},
+                "debounceMs": 250,
+                "widget": {
+                  "text": "TODO\n1. write the report\n2. run the tests\n3. tag v1.6.0\n",
+                  "align": "left"
+                }
+              },
+              {
+                "tileId": "cn-home",
+                "kind": "action",
+                "row": 0,
+                "col": 3,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "HOME",
+                "iconRef": "home",
+                "style": {},
+                "bindings": {
+                  "tap": {
+                    "actionId": "c-page-main"
+                  }
+                },
+                "debounceMs": 250
+              },
+              {
+                "tileId": "cn-commit",
+                "kind": "action",
+                "row": 0,
+                "col": 4,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "COMMIT",
+                "iconRef": "ok",
+                "style": {},
+                "bindings": {
+                  "tap": {
+                    "actionId": "c-commit"
+                  }
+                },
+                "debounceMs": 250
+              },
+              {
+                "tileId": "cn-mute",
+                "kind": "action",
+                "row": 1,
+                "col": 3,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "MUTE",
+                "iconRef": "mute",
+                "style": {
+                  "accent": "#ff5a64"
+                },
+                "bindings": {
+                  "tap": {
+                    "actionId": "c-mute"
+                  }
+                },
+                "debounceMs": 250,
+                "haptic": {
+                  "pattern": "light",
+                  "intensity": 0.7
+                }
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "actionId": "c-term",
+            "type": "app.launch",
+            "name": "Terminal",
+            "args": {
+              "path": ""
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "c-code",
+            "type": "app.launch",
+            "name": "Editor",
+            "args": {
+              "path": ""
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "c-browser",
+            "type": "url.open",
+            "name": "Preview",
+            "args": {
+              "url": "https://"
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "c-build",
+            "type": "script.run",
+            "name": "Build",
+            "args": {
+              "exe": ""
+            },
+            "enabled": true,
+            "riskClass": "high",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "c-commit",
+            "type": "keyboard.text",
+            "name": "Commit message",
+            "args": {
+              "text": "wip"
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "c-shot",
+            "type": "system.screenshot",
+            "name": "Screenshot",
+            "args": {},
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "c-mute",
+            "type": "audio.master.mute",
+            "name": "Mute",
+            "args": {
+              "mode": "toggle"
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "c-page-notes",
+            "type": "deck.page",
+            "name": "Notes",
+            "args": {
+              "pageId": "notes"
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "c-page-main",
+            "type": "deck.page",
+            "name": "Main page",
+            "args": {
+              "pageId": "main"
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          }
+        ],
+        "macros": [],
+        "rules": [],
+        "alerts": [],
+        "themes": []
+      }
+    }
+  ]
+}

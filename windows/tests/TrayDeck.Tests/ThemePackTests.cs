@@ -37,7 +37,8 @@ public class WidgetAndWeatherTests
         var json = """{"current":{"temperature_2m":3.4,"relative_humidity_2m":71,"apparent_temperature":-0.8,"weather_code":61,"wind_speed_10m":12.3,"is_day":1},"daily":{"temperature_2m_max":[6.1],"temperature_2m_min":[-1.2]}}""";
         var n = TrayDeck.Core.Telemetry.WeatherProvider.Parse(json);
         Assert.Equal(3.4, n.Temp); Assert.Equal(61, n.Code); Assert.Equal(6.1, n.Max); Assert.Equal(-1.2, n.Min);
-        Assert.Equal("약한 비", TrayDeck.Core.Telemetry.WeatherProvider.Describe(61));
+        // the label follows the active UI language; assert the code→label mapping, not one translation
+        Assert.Equal(TrayDeck.Core.I18n.Loc.T("약한 비"), TrayDeck.Core.Telemetry.WeatherProvider.Describe(61));
         Assert.Contains("latitude=37.57&longitude=126.98", TrayDeck.Core.Telemetry.WeatherProvider.Url(37.566535, 126.977969));
         await using var off = new TrayDeck.Core.Telemetry.WeatherProvider(() => new(false, 37.5, 127, "서울"));
         var r = await off.ReadBatchAsync(CancellationToken.None);

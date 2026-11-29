@@ -2,7 +2,7 @@
 import { S, doc, E, T, host, h, ic, svg, btn, card, cardH, row, field, text, num, select, toggle, color, seg, dim, toast, ask, info, modal, keepFocus,
   mk, newId, addTile, actionFor, assetUrl, refreshCache, bytes, fmtValue, statusText, hhmmss, ymdhm, stamp, countTo, sparkPath,
   t, tn, locale, fmtDateTime, langChoice, setLang } from './core.js';
-import { updateCard } from './update.js';
+import { updateCard, bundleCard } from './update.js';
 
 const go = k => window.studioNavigate(k);
 const head = (eyebrow, title, sub, ...right) => h('div', { class: 'page-head' }, h('div', null, h('div', { class: 'eyebrow' }, eyebrow), h('h1', null, title), sub ? h('p', null, sub) : null), right.length ? h('div', { class: 'row' }, ...right) : null);
@@ -856,6 +856,7 @@ async function SettingsView(root, scope) {
       btn(t('studio.settings.newProfileDefaultTemplate'), async () => { await T('profile.create', { name: t('studio.settings.newProfile'), template: 'default' }); fillProfiles(); }, { icon: 'plus' }),
       btn(t('studio.settings.newEmptyProfile'), async () => { await T('profile.create', { name: t('studio.settings.emptyProfile'), template: 'empty' }); fillProfiles(); }, { icon: 'plus' }))),
     cardH(t('studio.update.cardTitle'), 'download', t('studio.update.cardSub'), updateCard()),
+    cardH(t('deck.bundle.title'), 'activity', t('deck.bundle.body'), bundleCard()),
     cardH(t('studio.settings.about'), 'sparkle', null, h('dl', { class: 'kv' }, h('dt', null, 'Studio'), h('dd', null, `TRAY Control Deck Studio ${S.info.studioVersion} (HTML · WebView2)`), h('dt', null, t('studio.settings.protocol')), h('dd', null, 'v' + S.info.protocol),
       h('dt', null, t('studio.settings.integrity')), h('dd', null, t('studio.settings.thisMayBeAnUnsignedPersonalBuild')), h('dt', null, t('studio.settings.licenses')), h('dd', null, t('studio.settings.thirdPARTYNOTICESMdInTheInstall')),
       h('dt', null, t('studio.settings.classicUI')), h('dd', null, t('studio.settings.ifYouRunIntoProblemsAddClassic'))),

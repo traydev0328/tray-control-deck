@@ -25,10 +25,13 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import com.tray.controldeck.protocol.jsonOf
 import com.tray.controldeck.web.AssetServer
+import com.tray.controldeck.web.BiometricGate
+import com.tray.controldeck.web.BundleManager
 import com.tray.controldeck.web.DeckBridge
 import com.tray.controldeck.web.HostUi
 import com.tray.controldeck.web.ORIGIN
 import com.tray.controldeck.web.QrScannerOverlay
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 
 /**
@@ -47,6 +50,27 @@ class MainActivity : ComponentActivity(), HostUi {
         if (ok) scanning = true else finishScan(jsonOf("denied" to true))
     }
 
+    // v1.6.0: microphone for the sound-reactive theme — asked only when the switch is turned on.
+    private var micCallback: ((Boolean) -> Unit)? = null
+    private val micPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        val cb = micCallback; micCallback = null; cb?.invoke(ok)
+    }
+
+    // v1.6.0: deck backup restore — the user picks the file, nothing is read without that choice.
+    private var docCallback: ((JsonObject) -> Unit)? = null
+    private val openDocument = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val cb = docCallback; docCallback = null; back.isEnabled = scanning
+        if (uri == null) { cb?.invoke(jsonOf("ok" to false, "cancelled" to true)); return@registerForActivityResult }
+        val r = try {
+            val text = contentResolver.openInputStream(uri)?.use { s ->
+                val buf = s.readBytes()
+                if (buf.size > 24 * 1024 * 1024) throw IllegalStateException("file too large") else String(buf, Charsets.UTF_8)
+            } ?: throw IllegalStateException("cannot read the file")
+            jsonOf("ok" to true, "name" to (uri.lastPathSegment ?: "backup.json"), "text" to text)
+        } catch (e: Exception) { jsonOf("ok" to false, "error" to (e.message ?: e.javaClass.simpleName)) }
+        cb?.invoke(r)
+    }
+
     private val back = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() { if (scanning) finishScan(jsonOf("cancelled" to true)) else bridge.emit("back", null) }
     }
@@ -63,11 +87,21 @@ class MainActivity : ComponentActivity(), HostUi {
         web.webViewClient = AssetServer(this, app.client.assets)
         bridge = DeckBridge(app, web, this, lifecycleScope)
         web.addJavascriptInterface(bridge, "TrayNative")
+        // v1.6.0: a bundle that never painted is dropped before the page is shown (brick protection).
+        val startup = runCatching { BundleManager.decideStartup(this) }.getOrNull()
+        if (startup != null && startup.action == "rollback") app.log("OTA bundle rolled back: ${startup.reason}")
+        val activeBundle = BundleManager.activeVersion(this)
         // keep content out of display cutouts (camera notch)
         ViewCompat.setOnApplyWindowInsetsListener(web) { v, insets ->
             val c = insets.getInsets(WindowInsetsCompat.Type.displayCutout()); v.setPadding(c.left, c.top, c.right, c.bottom); insets
         }
-        web.loadUrl("$ORIGIN/ui/index.html?native=" + java.util.Locale.getDefault().toLanguageTag() + "&default=" + BuildConfig.DEFAULT_LANG)
+        loadPlayer(activeBundle)
+        if (activeBundle != null) lifecycleScope.launch {
+            if (BundleManager.watchdog(this@MainActivity, activeBundle)) {
+                app.log("OTA bundle watchdog fired (no health in 6s) — loading the built-in UI")
+                loadPlayer(BundleManager.activeVersion(this@MainActivity))
+            }
+        }
         bridge.start()
         onBackPressedDispatcher.addCallback(this, back)
         setContent {
@@ -76,6 +110,13 @@ class MainActivity : ComponentActivity(), HostUi {
                 if (scanning) QrScannerOverlay(onResult = { finishScan(jsonOf("text" to it)) }, onCancel = { finishScan(jsonOf("cancelled" to true)) })
             }
         }
+    }
+
+    /** Loads the player page, marking which bundle (if any) is being shown so the page can report health. */
+    private fun loadPlayer(bundleVersion: String?) {
+        val q = "native=" + java.util.Locale.getDefault().toLanguageTag() + "&default=" + BuildConfig.DEFAULT_LANG +
+            (bundleVersion?.let { "&bundle=" + android.net.Uri.encode(it) } ?: "")
+        web.loadUrl("$ORIGIN/ui/index.html?$q")
     }
 
     override fun requestQrScan(onResult: (JsonObject) -> Unit) {
@@ -91,6 +132,22 @@ class MainActivity : ComponentActivity(), HostUi {
     }
 
     override fun setOverlayOpen(open: Boolean) { back.isEnabled = open || scanning }
+
+    override fun requestBiometric(title: String, subtitle: String, onResult: (JsonObject) -> Unit) {
+        BiometricGate.prompt(this, title, subtitle, onResult)
+    }
+
+    override fun requestMicPermission(onResult: (Boolean) -> Unit) {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) { onResult(true); return }
+        micCallback = onResult
+        micPermission.launch(Manifest.permission.RECORD_AUDIO)
+    }
+
+    override fun requestDocument(onResult: (JsonObject) -> Unit) {
+        docCallback = onResult
+        back.isEnabled = true
+        openDocument.launch(arrayOf("application/json", "application/octet-stream", "text/plain", "*/*"))
+    }
 
     /** Window-only brightness for ambient/night (never changes the system setting). */
     override fun setAmbientScreen(active: Boolean, brightness: Float) {

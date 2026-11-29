@@ -12,6 +12,7 @@ public static partial class ProfileValidator
     [GeneratedRegex("^[A-Za-z0-9._-]{1,64}$")] private static partial Regex IdRx();
     [GeneratedRegex("^[0-9a-f]{64}$")] public static partial Regex HashRx();
     [GeneratedRegex("^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$")] private static partial Regex ColorRx();
+    [GeneratedRegex("^pbkdf2-sha256\\$[0-9]{4,8}\\$[A-Za-z0-9+/=]{8,64}\\$[A-Za-z0-9+/=]{16,128}$")] private static partial Regex LockRx();
 
     public static List<ValidationIssue> Validate(Profile p, Func<string, bool>? assetExists = null)
     {
@@ -63,8 +64,34 @@ public static partial class ProfileValidator
                     }
                 foreach (var (g, b) in t.Bindings)
                 {
-                    if (g is not ("tap" or "longPress" or "doubleTap")) E(tp, Loc.F("지원하지 않는 제스처 {p0}", ("p0", g)));
+                    if (!GestureKeys.All.Contains(g)) E(tp, Loc.F("지원하지 않는 제스처 {p0}", ("p0", g)));
                     if (!actionIds.Contains(b.ActionId)) E($"{tp}.bindings.{g}", Loc.F("존재하지 않는 액션 {p0}", ("p0", b.ActionId)));
+                }
+                if (t.Haptic is { } hp)
+                {
+                    if (!TileHaptic.Patterns.Contains(hp.Pattern)) E(tp + ".haptic.pattern", Loc.T("진동 패턴은 none/light/short/double/heavy/tick/success/warning"));
+                    if (!double.IsFinite(hp.Intensity) || hp.Intensity is < 0 or > 1) E(tp + ".haptic.intensity", Loc.T("진동 세기는 0~1"));
+                }
+                if (t.Lock is { } lk)
+                {
+                    if (!TileLock.Modes.Contains(lk.Mode)) E(tp + ".lock.mode", Loc.T("잠금 방식은 pin/biometric/both"));
+                    if (lk.PinHash.Length > 0 && !LockRx().IsMatch(lk.PinHash)) E(tp + ".lock.pinHash", Loc.T("PIN 해시 형식이 올바르지 않습니다"));
+                    if (lk.LockoutSec is < 0 or > 3600) E(tp + ".lock.lockoutSec", Loc.T("잠금 대기 시간는 0~3600초"));
+                    if ((lk.Hint?.Length ?? 0) > 80) E(tp + ".lock.hint", Loc.T("잠금 안내는 80자까지"));
+                    if (lk.PinHash.Length == 0 && lk.Mode != "biometric") W(tp + ".lock", Loc.T("PIN을 설정하지 않아 이 기기의 생체 인증만 사용합니다"));
+                }
+                if (t.Kind == TileKinds.Dashboard)
+                {
+                    var d = t.Dashboard ?? DashboardConfig.Default();
+                    if (d.Items.Count is < 1 or > 8) E(tp + ".dashboard", Loc.T("계기판 항목은 1~8개"));
+                    if (d.WindowSec is < 10 or > 600) E(tp + ".dashboard.windowSec", Loc.T("그래프 범위는 10초~10분"));
+                    foreach (var it in d.Items)
+                    {
+                        if (string.IsNullOrWhiteSpace(it.SensorId) || it.SensorId.Length > 64) E(tp + ".dashboard.items", Loc.T("센서 ID가 필요합니다"));
+                        if (it.Style is not ("line" or "gauge" or "bar")) E(tp + ".dashboard.items", Loc.T("그래프 모양은 line/gauge/bar"));
+                        if ((it.Label?.Length ?? 0) > 24 || (it.Unit?.Length ?? 0) > 12) E(tp + ".dashboard.items", Loc.T("계기판 라벨/단위가 너무 깁니다"));
+                        if (it.Min is { } mn && it.Max is { } mx && mx <= mn) E(tp + ".dashboard.items", Loc.T("최소값은 최대값보다 작아야 합니다"));
+                    }
                 }
                 if (TileKinds.Controls.Contains(t.Kind) && t.Control is null) E(tp, Loc.T("컨트롤 설정이 필요합니다"));
                 if (t.Control is { } cc && (cc.Max <= cc.Min || cc.Step < 0 || !double.IsFinite(cc.Min) || !double.IsFinite(cc.Max))) E(tp + ".control", Loc.T("범위가 잘못되었습니다"));

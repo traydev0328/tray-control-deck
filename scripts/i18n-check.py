@@ -28,7 +28,7 @@ LANGS = ['en', 'ja', 'zh-CN']
 HAN = re.compile('[\uac00-\ud7a3]')
 PLACEHOLDER = re.compile(r'\{(\w+)\}')
 # Values that are legitimately identical across languages.
-NEUTRAL = re.compile(r'^(N/A|OK|RGB|TLS encrypted|PC|Studio|TRAY|CPU|English|日本語|简体中文|한국어| ms|%|\{month\}|v?\d+(\.\d+)*)$')
+NEUTRAL = re.compile(r'^(N/A|OK|RGB|TLS encrypted|PC|Studio|TRAY|CPU|GPU|RAM|VRAM|FPS|SSD|HDR|1% Low|English|日本語|简体中文|한국어| ms|%|\{month\}|v?\d+(\.\d+)*)$')
 
 # Files whose Korean text is intentional (not user-facing UI strings).
 SOURCE_ROOTS = [

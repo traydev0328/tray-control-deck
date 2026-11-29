@@ -1,0 +1,492 @@
+{
+  "presets": [
+    {
+      "id": "game-night",
+      "name": "GAME NIGHT",
+      "names": {
+        "ko": "게임 나이트",
+        "en": "GAME NIGHT",
+        "ja": "ゲームナイト",
+        "zh-CN": "游戏之夜"
+      },
+      "author": "TRAY",
+      "description": "Launch, mute, Discord, scene switching and a live FPS/CPU/GPU dashboard for a gaming session.",
+      "descriptions": {
+        "ko": "게임 실행·음소거·디스코드·장면 전환과 FPS/CPU/GPU 계기판을 한 화면에 모았습니다.",
+        "ja": "ゲーム起動・ミュート・Discord・シーン切替と FPS/CPU/GPU 計器を1画面にまとめました。",
+        "zh-CN": "将启动游戏、静音、Discord、场景切换与 FPS/CPU/GPU 仪表集中在一屏。"
+      },
+      "tags": [
+        "fps",
+        "dashboard",
+        "discord"
+      ],
+      "category": "game",
+      "downloads": 0,
+      "profile": {
+        "schemaVersion": 1,
+        "profileId": "preset-game",
+        "revision": 0,
+        "name": "GAME NIGHT",
+        "homePageId": "main",
+        "loopPages": true,
+        "settings": {
+          "animationLevel": "standard",
+          "longPressMs": 500,
+          "doubleTapMs": 280,
+          "haptics": true,
+          "performance": "auto",
+          "audioReactive": "pc"
+        },
+        "ambient": {
+          "enabled": true,
+          "timeoutSec": 300,
+          "mode": "clock",
+          "themeId": "futuristic"
+        },
+        "pages": [
+          {
+            "pageId": "main",
+            "name": "GAME",
+            "order": 0,
+            "themeId": "gamer-pro",
+            "grid": {
+              "columns": 5,
+              "rows": 3
+            },
+            "tiles": [
+              {
+                "tileId": "gm-launch",
+                "kind": "action",
+                "row": 0,
+                "col": 0,
+                "rowSpan": 2,
+                "colSpan": 2,
+                "label": "GAME",
+                "iconRef": "gamepad",
+                "style": {
+                  "accent": "#5b8cff"
+                },
+                "bindings": {
+                  "tap": {
+                    "actionId": "g-launch"
+                  }
+                },
+                "debounceMs": 250,
+                "haptic": {
+                  "pattern": "heavy",
+                  "intensity": 0.9
+                }
+              },
+              {
+                "tileId": "gm-mute",
+                "kind": "action",
+                "row": 0,
+                "col": 2,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "MUTE",
+                "iconRef": "mute",
+                "style": {
+                  "accent": "#ff5a64"
+                },
+                "bindings": {
+                  "tap": {
+                    "actionId": "g-mute"
+                  }
+                },
+                "debounceMs": 250,
+                "haptic": {
+                  "pattern": "light",
+                  "intensity": 0.7
+                }
+              },
+              {
+                "tileId": "gm-mic",
+                "kind": "action",
+                "row": 0,
+                "col": 3,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "DISCORD",
+                "iconRef": "mic",
+                "style": {
+                  "accent": "#3fd6e0"
+                },
+                "bindings": {
+                  "tap": {
+                    "actionId": "g-discord"
+                  }
+                },
+                "debounceMs": 250
+              },
+              {
+                "tileId": "gm-scene",
+                "kind": "action",
+                "row": 0,
+                "col": 4,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "SCENE",
+                "iconRef": "record",
+                "style": {},
+                "bindings": {
+                  "tap": {
+                    "actionId": "g-scene"
+                  }
+                },
+                "debounceMs": 250
+              },
+              {
+                "tileId": "gm-shot",
+                "kind": "action",
+                "row": 1,
+                "col": 4,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "SHOT",
+                "iconRef": "camera",
+                "style": {},
+                "bindings": {
+                  "tap": {
+                    "actionId": "g-shot"
+                  }
+                },
+                "debounceMs": 250
+              },
+              {
+                "tileId": "gm-dash",
+                "kind": "dashboard",
+                "row": 1,
+                "col": 2,
+                "rowSpan": 2,
+                "colSpan": 2,
+                "label": "",
+                "iconRef": "activity",
+                "style": {},
+                "bindings": {},
+                "debounceMs": 250,
+                "dashboard": {
+                  "windowSec": 60,
+                  "countUp": true,
+                  "items": [
+                    {
+                      "sensorId": "cpu.usage.total",
+                      "label": "CPU",
+                      "unit": "%",
+                      "style": "line",
+                      "min": 0,
+                      "max": 100
+                    },
+                    {
+                      "sensorId": "gpu.nv.0.load",
+                      "label": "GPU",
+                      "unit": "%",
+                      "style": "line",
+                      "min": 0,
+                      "max": 100
+                    },
+                    {
+                      "sensorId": "game.fps",
+                      "label": "FPS",
+                      "unit": "",
+                      "style": "line"
+                    },
+                    {
+                      "sensorId": "gpu.nv.0.temp",
+                      "label": "TEMP",
+                      "unit": "°C",
+                      "style": "gauge"
+                    }
+                  ]
+                }
+              },
+              {
+                "tileId": "gm-slider",
+                "kind": "slider",
+                "row": 2,
+                "col": 0,
+                "rowSpan": 1,
+                "colSpan": 2,
+                "label": "VOLUME",
+                "iconRef": "volume",
+                "style": {},
+                "bindings": {},
+                "debounceMs": 250,
+                "control": {
+                  "target": "audio.master",
+                  "min": 0,
+                  "max": 100,
+                  "step": 1,
+                  "vertical": false
+                }
+              },
+              {
+                "tileId": "gm-power",
+                "kind": "action",
+                "row": 2,
+                "col": 4,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "POWER",
+                "iconRef": "power",
+                "style": {
+                  "accent": "#ff5a64"
+                },
+                "bindings": {
+                  "tap": {
+                    "actionId": "g-shutdown"
+                  }
+                },
+                "debounceMs": 250,
+                "haptic": {
+                  "pattern": "warning",
+                  "intensity": 1.0
+                },
+                "lock": {
+                  "mode": "both",
+                  "pinHash": "",
+                  "lockoutSec": 60,
+                  "hint": ""
+                }
+              }
+            ]
+          },
+          {
+            "pageId": "system",
+            "name": "SYSTEM",
+            "order": 1,
+            "themeId": "deep-space",
+            "grid": {
+              "columns": 5,
+              "rows": 3
+            },
+            "tiles": [
+              {
+                "tileId": "gs-cpu",
+                "kind": "sensor",
+                "row": 0,
+                "col": 0,
+                "rowSpan": 1,
+                "colSpan": 2,
+                "label": "CPU",
+                "iconRef": "chip",
+                "style": {},
+                "bindings": {},
+                "debounceMs": 250,
+                "sensor": {
+                  "sensorIds": [
+                    "cpu.usage.total"
+                  ],
+                  "display": "line",
+                  "min": 0,
+                  "max": 100,
+                  "windowSec": 60
+                }
+              },
+              {
+                "tileId": "gs-gpu",
+                "kind": "sensor",
+                "row": 0,
+                "col": 2,
+                "rowSpan": 1,
+                "colSpan": 2,
+                "label": "GPU",
+                "iconRef": "chip",
+                "style": {},
+                "bindings": {},
+                "debounceMs": 250,
+                "sensor": {
+                  "sensorIds": [
+                    "gpu.nv.0.load"
+                  ],
+                  "display": "line",
+                  "min": 0,
+                  "max": 100,
+                  "windowSec": 60
+                }
+              },
+              {
+                "tileId": "gs-home",
+                "kind": "action",
+                "row": 0,
+                "col": 4,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "HOME",
+                "iconRef": "home",
+                "style": {},
+                "bindings": {
+                  "tap": {
+                    "actionId": "g-page-main"
+                  }
+                },
+                "debounceMs": 250
+              },
+              {
+                "tileId": "gs-restart",
+                "kind": "action",
+                "row": 1,
+                "col": 3,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "RESTART",
+                "iconRef": "refresh",
+                "style": {
+                  "accent": "#ff5a64"
+                },
+                "bindings": {
+                  "tap": {
+                    "actionId": "g-restart"
+                  }
+                },
+                "debounceMs": 250
+              },
+              {
+                "tileId": "gs-shutdown",
+                "kind": "action",
+                "row": 1,
+                "col": 4,
+                "rowSpan": 1,
+                "colSpan": 1,
+                "label": "OFF",
+                "iconRef": "power",
+                "style": {
+                  "accent": "#ff5a64"
+                },
+                "bindings": {
+                  "tap": {
+                    "actionId": "g-shutdown"
+                  }
+                },
+                "debounceMs": 250
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "actionId": "g-launch",
+            "type": "app.launch",
+            "name": "Launch game",
+            "args": {
+              "path": ""
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "g-mute",
+            "type": "audio.master.mute",
+            "name": "Mute",
+            "args": {
+              "mode": "toggle"
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "g-discord",
+            "type": "discord.voice.mute",
+            "name": "Discord mic",
+            "args": {
+              "mode": "toggle"
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "g-scene",
+            "type": "obs.scene",
+            "name": "Scene",
+            "args": {
+              "scene": ""
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "g-shot",
+            "type": "system.screenshot",
+            "name": "Screenshot",
+            "args": {},
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "g-lock",
+            "type": "pc.lock",
+            "name": "Lock PC",
+            "args": {},
+            "enabled": true,
+            "riskClass": "medium",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "g-shutdown",
+            "type": "pc.shutdown",
+            "name": "Shut down",
+            "args": {
+              "countdownSec": 30
+            },
+            "enabled": true,
+            "riskClass": "high",
+            "confirm": true,
+            "countdownSec": 5
+          },
+          {
+            "actionId": "g-restart",
+            "type": "pc.restart",
+            "name": "Restart",
+            "args": {
+              "countdownSec": 30
+            },
+            "enabled": true,
+            "riskClass": "high",
+            "confirm": true,
+            "countdownSec": 5
+          },
+          {
+            "actionId": "g-page-main",
+            "type": "deck.page",
+            "name": "Main page",
+            "args": {
+              "pageId": "main"
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          },
+          {
+            "actionId": "g-page-sys",
+            "type": "deck.page",
+            "name": "System page",
+            "args": {
+              "pageId": "system"
+            },
+            "enabled": true,
+            "riskClass": "low",
+            "confirm": false,
+            "countdownSec": 0
+          }
+        ],
+        "macros": [],
+        "rules": [],
+        "alerts": [],
+        "themes": []
+      }
+    }
+  ]
+}

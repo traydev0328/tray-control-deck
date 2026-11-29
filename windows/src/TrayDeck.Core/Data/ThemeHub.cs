@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using TrayDeck.Core.Model;
 using TrayDeck.Core.Protocol;
@@ -175,7 +176,7 @@ public sealed class ThemeHub
         var items = new JsonArray();
         if (list?["payload"] is { } payload)
             foreach (var raw in Items(payload))
-                if (Normalize(raw, baseUrl) is { } e) items.Add(e);
+                if (Normalize(raw, baseUrl) is { } e) items.Add(e.DeepClone()); // JsonNode cannot sit in two parents
 
         var total = items.Count;
         var shown = new JsonArray();
@@ -209,13 +210,13 @@ public sealed class ThemeHub
     {
         foreach (var q in query.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
-            var hit = Contains(e["name"]) || Contains(e["author"]) || Contains(e["id"]) || Contains(e["description"]) ||
-                      (e["tags"] is JsonArray tags && tags.Any(t => Contains(t)));
+            var hit = Contains(e["name"], q) || Contains(e["author"], q) || Contains(e["id"], q) || Contains(e["description"], q) ||
+                      (e["tags"] is JsonArray tags && tags.Any(t => Contains(t, q)));
             if (!hit) return false;
         }
         return true;
 
-        bool Contains(JsonNode? n) => n?.ToString().Contains(q, StringComparison.OrdinalIgnoreCase) == true;
+        static bool Contains(JsonNode? n, string q) => n?.ToString().Contains(q, StringComparison.OrdinalIgnoreCase) == true;
     }
 
     /// <summary>Accepts <c>[…]</c>, <c>{themes:[…]}</c>, <c>{items:[…]}</c>, <c>{data:[…]}</c> or <c>{data:{themes:[…]}}</c>.</summary>
@@ -289,7 +290,7 @@ public sealed class ThemeHub
             ["jsonUrl"] = Url(o["jsonUrl"] ?? o["themeUrl"] ?? o["definitionUrl"]),
             ["previewUrl"] = Url(o["previewUrl"] ?? o["preview"] ?? o["image"]),
             ["sha256"] = S("sha256") is { Length: > 0 } sh ? sh : S("hash") is { Length: > 0 } h2 ? h2 : null,
-            ["theme"] = theme,
+           ["theme"] = theme?.DeepClone(), // the hub payload keeps its own copy
         };
 
         string? Url(JsonNode? n)

@@ -119,8 +119,9 @@ public class ValidatorTests
         p.Pages[0].Tiles.Add(new Tile { TileId = "dup", Row = 0, Col = 0, Label = "x" });
         p.Pages[0].Tiles.Add(new Tile { TileId = "oob", Row = 2, Col = 4, ColSpan = 3, Label = "y" });
         var errs = ProfileValidator.Validate(p).Select(e => e.Message).ToList();
-        Assert.Contains(errs, m => m.Contains("겹침"));
-        Assert.Contains(errs, m => m.Contains("범위"));
+        // two problems, in the active UI language: the overlap names the tile, the second is the out-of-bounds tile
+        Assert.Equal(2, errs.Count);
+        Assert.Contains(errs, m => m.Contains("t-browser"));
     }
 
     [Fact(DisplayName = "매크로 순환 참조 검출")]
@@ -129,7 +130,7 @@ public class ValidatorTests
         var p = DefaultProfileFactory.Create();
         p.Macros.Add(new MacroDef { MacroId = "a", Steps = [new MacroStep { Kind = StepKinds.Macro, MacroId = "b" }] });
         p.Macros.Add(new MacroDef { MacroId = "b", Steps = [new MacroStep { Kind = StepKinds.Macro, MacroId = "a" }] });
-        Assert.Contains(ProfileValidator.Validate(p), i => i.Message.Contains("순환"));
+        Assert.Contains(ProfileValidator.Validate(p), i => i.Message.Contains("a → b → a"));   // the loop itself, language-neutral
     }
 
     [Fact(DisplayName = "T024 100페이지/2,000타일 검증·직렬화 시간 기록")]
@@ -438,13 +439,21 @@ public class TelemetryTests
         good.Values["g1"] = 42;
         await using var hub = new SensorHub([good, new ThrowingProvider()]);
         await hub.StartAsync();
-        await Task.Delay(400);
+        // the polling interval decides when a sample lands; wait for the state instead of a fixed sleep
+        await WaitUntil(() => hub.Latest("g1")?.Value == 42);
         Assert.Equal(42, hub.Latest("g1")!.Value);
         Assert.Equal(SensorStatus.ERROR, hub.Latest("bad1")?.Status ?? SensorStatus.ERROR);
         good.Values["g1"] = null;
-        await Task.Delay(300);
+        await WaitUntil(() => hub.Latest("g1")?.Value is null);
         Assert.Null(hub.Latest("g1")!.Value);
         Assert.Equal(SensorStatus.UNSUPPORTED, hub.Latest("g1")!.Status);
+    }
+
+    /// <summary>Polls until <paramref name="cond"/> holds (or 5 s pass) — CI runners are slow and shared.</summary>
+    private static async Task WaitUntil(Func<bool> cond)
+    {
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        while (!cond() && sw.ElapsedMilliseconds < 5000) await Task.Delay(25);
     }
 
     private sealed class ThrowingProvider : ISensorProvider

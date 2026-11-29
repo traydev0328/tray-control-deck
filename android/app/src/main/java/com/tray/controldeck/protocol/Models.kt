@@ -43,6 +43,10 @@ data class DeckSettings(
     val doubleTapMs: Int = 280,
     val haptics: Boolean = true,
     val reduceMotion: Boolean = false,
+    // v1.6.0: auto | quality | eco60 (GPU-only, 60 fps budget) and the sound-reactive source (pc | mic | both | off)
+    val performance: String = "auto",
+    val audioReactive: String = "pc",
+    val mpRiskThreshold: Int = 2,
 )
 
 @Serializable
@@ -80,7 +84,19 @@ data class Tile(
     val widget: kotlinx.serialization.json.JsonObject? = null,
     val debounceMs: Int = 250,
     val stateKey: String? = null,
+    // v1.6.0: per-button haptics, the PIN/biometric gate and the live dashboard content
+    val haptic: TileHaptic? = null,
+    val lock: TileLock? = null,
+    val dashboard: DashboardConfig? = null,
 )
+
+@Serializable data class TileHaptic(val pattern: String = "light", val intensity: Double = 0.8)
+
+@Serializable data class TileLock(val mode: String = "both", val pinHash: String = "", val lockoutSec: Int = 60, val hint: String? = null)
+
+@Serializable data class DashboardItem(val sensorId: String = "", val label: String? = null, val unit: String? = null, val style: String = "line", val min: Double? = null, val max: Double? = null)
+
+@Serializable data class DashboardConfig(val items: List<DashboardItem> = emptyList(), val windowSec: Int = 60, val countUp: Boolean = true)
 
 @Serializable data class Binding(val actionId: String = "")
 

@@ -30,6 +30,8 @@ public sealed class WinPlatform : IPlatform, IShellController, IProcessMonitor, 
     public ISessionState Session => this;
     public INetworkInfo Network => this;
     public IAudioSpectrumSource? Spectrum { get; } = new WasapiSpectrum();
+    public IScreenCapture Capture { get; } = new WinScreenCapture();
+    public IClipboard Clipboard { get; } = new WinClipboard();
     public IReadOnlyList<ISensorProvider> SensorProviders { get; }
     private readonly ProcessTracker _procs = new();
 
@@ -172,6 +174,29 @@ public sealed class WinPlatform : IPlatform, IShellController, IProcessMonitor, 
         var pid = ForegroundPid();
         if (pid is null) return null;
         try { using var p = Process.GetProcessById(pid.Value); return p.ProcessName; } catch { return null; }
+    }
+
+    /// <summary>v2.0.0: active window = process name + window title, the two things the deck's rules match on.</summary>
+    public ForegroundWindowInfo ForegroundWindow()
+    {
+        var h = Native.GetForegroundWindow();
+        if (h == IntPtr.Zero) return ForegroundWindowInfo.Unknown;
+        Native.GetWindowThreadProcessId(h, out var pid);
+        if (pid == 0) return ForegroundWindowInfo.Unknown;
+        string? name = null, title = null;
+        try { using var p = Process.GetProcessById((int)pid); name = p.ProcessName; } catch { }
+        try
+        {
+            var len = Native.GetWindowTextLengthW(h);
+            if (len > 0 && len < 1024)
+            {
+                var buf = new char[len + 1];
+                var n = Native.GetWindowTextW(h, buf, buf.Length);
+                if (n > 0) title = new string(buf, 0, n);
+            }
+        }
+        catch { }
+        return new ForegroundWindowInfo(name, pid, title);
     }
 
     public static int? ForegroundPid()

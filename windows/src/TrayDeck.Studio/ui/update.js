@@ -2,7 +2,7 @@
 // The page cannot reach the network (CSP connect-src 'none'), so the engine fetches the manifest
 // (GET https://tray-control-deck.pages.dev/api/version), downloads the file and checks its SHA-256.
 // This module only shows what the engine reports back — nothing here invents a version or a hash.
-import { E, S, h, ic, btn, field, toggle, seg, toast, modal, info, bytes, onEngine, t, tn } from './core.js';
+import { E, S, h, ic, btn, field, toggle, seg, toast, modal, info, ask, bytes, onEngine, t, tn } from './core.js';
 
 const DISMISS_KEY = 'tray.studio.updateDismissed';
 let last = null;          // UpdateCheckResult from the engine
@@ -173,4 +173,62 @@ export function updateCard() {
   }).catch(() => { });
   setTimeout(paint, 1200);
   return h('div', null, tgl, box);
+}
+
+
+/**
+ * v1.6.0 OTA web bundle card: the PC-side half of the hot-update centre. It shows which bundle the engine serves,
+ * offers check / apply / roll back, and opens the same patch-notes overlay the tablet shows. The engine does the
+ * download + SHA-256 verification + atomic switch (BundleManager); this card never touches files itself.
+ */
+export function bundleCard() {
+  const box = h('div');
+  const paint = async () => {
+    box.innerHTML = '';
+    let state = null, offer = null;
+    try { state = await E('bundle.status'); } catch { }
+    try { offer = await E('bundle.check', { force: false }); } catch { }
+    const active = state?.activeVersion || t('deck.bundle.builtin');
+    box.append(h('dl', { class: 'kv' },
+      h('dt', null, t('deck.bundle.installed', { version: active })),
+      h('dt', null, t('deck.bundle.native', { version: state?.nativeVersion ?? S.status?.version ?? '—' })),
+      h('dt', null, t('deck.update.latest')), h('dd', null, offer?.version || '—'),
+      state?.previousVersion ? h('dt', null, t('deck.bundle.step.activate')) : null,
+      state?.previousVersion ? h('dd', null, state.previousVersion) : null,
+      offer?.requiresNativeUpdate ? h('dt', null, '⚠') : null,
+      offer?.requiresNativeUpdate ? h('dd', { style: { color: 'var(--warn)' } }, t('deck.bundle.needsAppBody', { version: offer.minNativeVersion || '' })) : null,
+      state?.healthy === false ? h('dt', null, '⚠') : null,
+      state?.healthy === false ? h('dd', { style: { color: 'var(--warn)' } }, t('deck.bundle.note.2')) : null));
+    const row = h('div', { class: 'row', style: { marginTop: '10px', gap: '8px' } });
+    row.append(btn(t('deck.bundle.check'), async () => {
+      const r = await E('bundle.check', { force: true }).catch(e => ({ ok: false, error: e.message }));
+      toast(r?.ok ? (r.available ? t('deck.bundle.available', { version: r.version }) : t('deck.bundle.upToDate')) : t('deck.bundle.failed', { error: r?.error || '' }), r?.ok ? 'ok' : 'err');
+      paint();
+    }, { icon: 'refresh' }));
+    row.append(btn(t('deck.bundle.apply'), async () => {
+      if (!await ask(t('deck.bundle.title'), t('deck.bundle.body'), { icon: 'download' })) return;
+      toast(t('deck.bundle.step.download'), 'info', 4000);
+      const r = await E('bundle.apply', null, 300000).catch(e => ({ ok: false, error: e.message }));
+      if (r?.ok) {
+        toast(t('deck.bundle.ready', { version: r.version || '' }), 'ok', 9000);
+        window.showPatchNotesAgain?.();
+        paint();
+      } else toast(t('deck.bundle.failed', { error: r?.error || '' }), 'err', 9000);
+    }, { cls: 'primary', icon: 'download' }));
+    if (state?.previousVersion) {
+      row.append(btn(t('deck.backup.restore'), async () => {
+        if (!await ask(t('deck.bundle.title'), t('deck.bundle.readyBody'), { icon: 'warn' })) return;
+        const r = await E('bundle.rollback', { reason: 'studio' }).catch(e => ({ ok: false, error: e.message }));
+        toast(r?.ok ? t('deck.bundle.upToDate') : t('deck.bundle.failed', { error: r?.error || '' }), r?.ok ? 'ok' : 'err');
+        paint();
+      }, { cls: 'ghost', icon: 'back' }));
+    }
+    box.append(row);
+    if (state?.installed?.length) {
+      box.append(h('div', { class: 'dim small', style: { marginTop: '10px' } }, '—'));
+      for (const b of state.installed) box.append(h('div', { class: 'mono tiny', style: { marginTop: '2px' } }, `v${b.version} · ${bytes(b.bytes || 0)}${b.active ? ' ●' : ''}`));
+    }
+  };
+  paint();
+  return h('div', null, box);
 }

@@ -172,7 +172,7 @@ public static class NetworkActions
         try
         {
             using var udp = new UdpClient();
-            await udp.SendAsync(payload, payload.Length, host, port, ct);
+            await udp.SendAsync(payload.AsMemory(), host, port, ct);
             return ActionOutcome.Success($"{payload.Length} 바이트 전송", new JsonObject { ["bytes"] = payload.Length, ["host"] = host, ["port"] = port });
         }
         catch (Exception ex) { return ActionOutcome.Fail(ErrorCodes.NetworkUnreachable, ex.Message); }
@@ -183,7 +183,7 @@ public static class NetworkActions
         try
         {
             using var udp = new UdpClient();
-            await udp.SendAsync(payload, payload.Length, host, port, ct);
+            await udp.SendAsync(payload.AsMemory(), host, port, ct);
             return ActionOutcome.Success($"{payload.Length} 바이트 전송", new JsonObject { ["bytes"] = payload.Length, ["host"] = host, ["port"] = port });
         }
         catch (Exception ex) { return ActionOutcome.Fail(ErrorCodes.NetworkUnreachable, ex.Message); }

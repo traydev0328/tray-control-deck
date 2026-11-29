@@ -130,7 +130,7 @@ public sealed class UnixPlatform : UnsupportedPlatform
     public override OpResult SetBrightness(string monitor, int? value, int? delta)
     {
         if (!Has("brightnessctl")) return OpResult.Unsupported("brightnessctl is not installed");
-        var arg = value is { } v ? $"{Math.Clamp(v, 0, 100)}%" : $"{(delta ?? 0) > 0 ? "+" : "-"}{Math.Abs(delta ?? 0)}%";
+        var arg = value is { } v ? $"{Math.Clamp(v, 0, 100)}%" : $"{((delta ?? 0) > 0 ? "+" : "-")}{Math.Abs(delta ?? 0)}%";
         return Spawn("brightnessctl", ["set", arg], "brightness " + arg);
     }
 

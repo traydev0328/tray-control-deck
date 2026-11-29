@@ -10,6 +10,8 @@
     <!-- Requested at runtime only when the user taps "QR 스캔". -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- v1.6.0: only used when the user turns on "theme reacts to the microphone"; no audio is stored or sent. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- In-app update (v1.5.0): the user taps "업데이트" and the app hands a SHA-256 verified APK to the installer. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />

@@ -423,9 +423,19 @@ class DeckClient(
             "media.spectrum" -> spectrum.value = if (b.bool("silent") == true) null else (b["bands"] as? JsonArray)?.map { it.jsonPrimitive.content.toFloat() }?.toFloatArray()
             // v1.5.0: the PC downloaded a newer APK for this device and offers it over the LAN
             "update.offer" -> pcUpdate.value = b
+            // v1.6.0: the answer to a deck edit committed from this device
+            "profile.edit.result" -> b.str("requestId")?.let { rid -> editWaiters.remove(rid)?.invoke(b) }
+            "deck.restore.result" -> b.str("requestId")?.let { rid -> editWaiters.remove(rid)?.invoke(b) }
+            "preset.import.result" -> b.str("requestId")?.let { rid -> editWaiters.remove(rid)?.invoke(b) }
             "automation.state" -> automation.value = b
             "ambient.state" -> if (b.str("mode") == "enter") _events.tryEmit(DeckEvent.AmbientEnter)
             "alert" -> _events.tryEmit(DeckEvent.Alert(b.str("message") ?: "", b.str("level") ?: "info", b.str("state")))
+            // v2.0.0 live surfaces: the PC pushes, the deck follows
+            "foreground.state" -> foreground.value = Foreground(b.str("process") ?: "", b.str("title") ?: "", b.long("pid")?.toInt(), b.long("at") ?: System.currentTimeMillis())
+            "clipboard.state" -> clipboard.value = b
+            "mixer.state" -> mixer.value = b
+            "screen.frame" -> screenFrame.value = b
+            "live.result" -> b.str("requestId")?.let { rid -> liveWaiters.remove(rid)?.invoke(b) }
         }
         return null
     }
@@ -535,6 +545,51 @@ class DeckClient(
 
     fun cancelRequest(tileId: String) { pendingRequests.entries.firstOrNull { it.value == tileId }?.let { sendRaw("action.cancel", jsonOf("requestId" to it.key)) } }
 
+    // ── v1.6.0 deck editor: commit the whole profile, the PC validates and makes a new revision ──
+    private val editWaiters = java.util.concurrent.ConcurrentHashMap<String, (JsonObject) -> Unit>()
+
+    /** Sends the edited deck to the PC. Never queued: with no session the callback says so immediately. */
+    fun editProfile(profile: JsonObject, baseRevision: Long, note: String, onResult: (JsonObject) -> Unit): Boolean {
+        if (!_state.value.canControl || ws == null) { onResult(jsonOf("ok" to false, "error" to "offline")); return false }
+        val rid = UUID.randomUUID().toString()
+        editWaiters[rid] = onResult
+        val ok = sendRaw("profile.edit", jsonOf("requestId" to rid, "profile" to profile, "baseRevision" to baseRevision, "note" to note))
+        if (!ok) { editWaiters.remove(rid); onResult(jsonOf("ok" to false, "error" to "offline")); return false }
+        scope.launch { delay(15_000); editWaiters.remove(rid)?.invoke(jsonOf("ok" to false, "error" to "timeout")) }
+        return true
+    }
+
+    /** Restores a deck backup as a new profile on the PC (the current deck is left untouched). */
+    fun restoreDeck(profile: JsonObject, name: String, onResult: (JsonObject) -> Unit): Boolean {
+        if (!_state.value.canControl || ws == null) { onResult(jsonOf("ok" to false, "error" to "offline")); return false }
+        val rid = UUID.randomUUID().toString()
+        editWaiters[rid] = onResult
+        val ok = sendRaw("deck.restore", jsonOf("requestId" to rid, "profile" to profile, "name" to name))
+        if (!ok) { editWaiters.remove(rid); onResult(jsonOf("ok" to false, "error" to "offline")); return false }
+        scope.launch { delay(20_000); editWaiters.remove(rid)?.invoke(jsonOf("ok" to false, "error" to "timeout")) }
+        return true
+    }
+
+    /** Asks the PC to import a community preset (it sanitises the deck before it becomes a profile). */
+    fun importPreset(id: String, preset: JsonObject, onResult: (JsonObject) -> Unit): Boolean {
+        if (!_state.value.canControl || ws == null) { onResult(jsonOf("ok" to false, "error" to "offline")); return false }
+        val rid = UUID.randomUUID().toString()
+        editWaiters[rid] = onResult
+        val ok = sendRaw("preset.import", jsonOf("requestId" to rid, "id" to id, "preset" to preset))
+        if (!ok) { editWaiters.remove(rid); onResult(jsonOf("ok" to false, "error" to "offline")); return false }
+        scope.launch { delay(20_000); editWaiters.remove(rid)?.invoke(jsonOf("ok" to false, "error" to "timeout")) }
+        return true
+    }
+
+    /** Plain HTTPS for the public version / preset catalogue (the pinned client only talks to the paired PC). */
+    private val publicHttp: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .connectTimeout(8, java.util.concurrent.TimeUnit.SECONDS)
+            .readTimeout(90, java.util.concurrent.TimeUnit.SECONDS)
+            .build()
+    }
+    fun publicHttpClient(): OkHttpClient = publicHttp
+
     /** Continuous control (slider/dial/joystick/touchpad). Monotonic per-tile seq lets the PC drop late input. */
     fun control(tileId: String, phase: String, vararg values: Pair<String, Any?>): Boolean {
         val p = _profile.value ?: return false
@@ -584,6 +639,100 @@ class DeckClient(
         val hash = java.security.MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
         if (!hash.equals(sha256, true)) throw java.io.IOException("SHA-256 mismatch")
         bytes
+    }
+
+    // ───────────── v2.0.0 live surfaces ─────────────
+    // Foreground app, clipboard, mixer, screen mini-view, floating trackpad/keyboard and one-tap actions all speak one
+    // request/response pair (live.request → live.result) over the authenticated socket; the PC pushes state changes on
+    // its own (foreground.state / clipboard.state / mixer.state / screen.frame). Nothing is queued while offline.
+
+    data class Foreground(val process: String, val title: String, val pid: Int?, val at: Long)
+
+    val foreground = MutableStateFlow<Foreground?>(null)
+    val clipboard = MutableStateFlow<JsonObject?>(null)
+    val mixer = MutableStateFlow<JsonObject?>(null)
+    val screenFrame = MutableStateFlow<JsonObject?>(null)
+    private val liveWaiters = ConcurrentHashMap<String, (JsonObject) -> Unit>()
+
+    private fun jvalue(v: Any?): kotlinx.serialization.json.JsonElement? = when (v) {
+        null -> null
+        is kotlinx.serialization.json.JsonElement -> v
+        is Boolean -> JsonPrimitive(v)
+        is Number -> JsonPrimitive(v)
+        is String -> JsonPrimitive(v)
+        is Collection<*> -> JsonArray(v.map { jvalue(it) ?: kotlinx.serialization.json.JsonNull })
+        else -> JsonPrimitive(v.toString())
+    }
+
+    private fun liveSendRaw(op: String, extra: Map<String, Any?>, requestId: String?): Boolean {
+        if (ws == null || httpToken == null) return false
+        val body = buildMap<String, Any?> {
+            put("op", op)
+            putAll(extra)
+            if (requestId != null) put("requestId", requestId)
+        }
+        return sendRaw("live.request", JsonObject(body.mapValues { jvalue(it.value) ?: kotlinx.serialization.json.JsonNull }))
+    }
+
+    /** Fire-and-forget live message (pointer/keys/screen control). Returns false when offline. */
+    private fun liveFire(op: String, extra: Map<String, Any?> = emptyMap()): Boolean = liveSendRaw(op, extra, null)
+
+    /** Request/response live message; always answers (offline/timeout become ok=false with a code). */
+    suspend fun live(op: String, extra: Map<String, Any?> = emptyMap(), timeoutMs: Long = 6000): JsonObject = withContext(Dispatchers.Default) {
+        if (!_state.value.canControl) return@withContext jsonOf("ok" to false, "code" to "OFFLINE", "message" to Ui.t("PC에 연결되어 있지 않습니다"))
+        val rid = UUID.randomUUID().toString()
+        val slot = CompletableDeferred<JsonObject>()
+        liveWaiters[rid] = { slot.complete(it) }
+        if (!liveSendRaw(op, extra, rid)) { liveWaiters.remove(rid); return@withContext jsonOf("ok" to false, "code" to "OFFLINE", "message" to Ui.t("PC에 연결되어 있지 않습니다")) }
+        withTimeoutOrNull(timeoutMs) { slot.await() } ?: run {
+            liveWaiters.remove(rid)
+            jsonOf("ok" to false, "code" to "TIMEOUT", "message" to Ui.t("PC 응답이 없습니다"))
+        }
+    }
+
+    fun pointer(kind: String, dx: Double = 0.0, dy: Double = 0.0): Boolean =
+        liveFire("pointer", mapOf("kind" to kind, "dx" to dx, "dy" to dy))
+
+    fun keyText(text: String): Boolean = text.take(2000).takeIf { it.isNotEmpty() }?.let { liveFire("key.text", mapOf("text" to it)) } ?: false
+
+    fun keyHotkey(keys: List<String>): Boolean = keys.isEmpty().not() && liveFire("key.hotkey", mapOf("keys" to keys.take(6)))
+
+    suspend fun quick(type: String, args: JsonObject = JsonObject(emptyMap())): JsonObject = live("quick", mapOf("type" to type, "args" to args))
+
+    suspend fun clipGet(kind: String): JsonObject = live("clipboard.get", mapOf("kind" to kind))
+    suspend fun clipSet(text: String): JsonObject = live("clipboard.set", mapOf("text" to text.take(65536)))
+    suspend fun clipImageSet(dataUrl: String): JsonObject = live("clipboard.setImage", mapOf("base64" to dataUrl), timeoutMs = 12000)
+
+    suspend fun mixerList(): JsonObject = live("mixer.list")
+    suspend fun mixerSet(process: String, volume: Double?, mute: Boolean?): JsonObject =
+        live("mixer.set", mapOf("process" to process, "volume" to volume, "mute" to mute))
+
+    fun screenSubscribe(fps: Int, quality: Int, maxWidth: Int): Boolean =
+        liveFire("screen.subscribe", mapOf("fps" to fps.coerceIn(1, 15), "quality" to quality.coerceIn(20, 90), "maxWidth" to maxWidth.coerceIn(240, 1920)))
+    fun screenUnsubscribe(): Boolean = liveFire("screen.unsubscribe")
+    fun screenPause(on: Boolean): Boolean = liveFire("screen.pause", mapOf("on" to on))
+
+    fun watchClipboard(on: Boolean): Boolean = liveFire("clipboard.watch", mapOf("on" to on))
+    fun watchMixer(on: Boolean): Boolean = liveFire("mixer.watch", mapOf("on" to on))
+
+    /** Seeds the app chip once; the PC pushes every later change. */
+    suspend fun foregroundNow(): JsonObject = live("foreground", timeoutMs = 3000)
+
+    /** Stores a MAC/broadcast pair on the tablet so WOL works while the PC is off (and tells the PC for the next boot). */
+    suspend fun wolSet(mac: String, broadcast: String?): JsonObject {
+        val canon = normalizeMac(mac) ?: return jsonOf("ok" to false, "code" to "INVALID_MESSAGE", "message" to Ui.t("MAC 주소 형식이 아닙니다"))
+        val prev = creds.load()?.wol
+        creds.updateWol(WolInfo(canon, broadcast?.takeIf { it.isNotBlank() } ?: prev?.broadcast, prev?.ip, prev?.adapter, prev?.port ?: 9))
+        val remote = if (_state.value.canControl) live("wol.set", mapOf("mac" to canon, "broadcast" to broadcast), timeoutMs = 4000) else null
+        return jsonOf("ok" to true, "mac" to canon, "broadcast" to (broadcast ?: prev?.broadcast), "savedOnPc" to (remote?.bool("ok") == true))
+    }
+
+    fun wolInfo(): WolInfo? = creds.load()?.wol
+
+    private fun normalizeMac(mac: String): String? {
+        val hex = mac.filter { it.isDigit() || it.lowercaseChar() in 'a'..'f' }.uppercase()
+        if (hex.length != 12) return null
+        return hex.chunked(2).joinToString(":")
     }
 
     // ───────────── Wake-on-LAN (spec §17.2) ─────────────

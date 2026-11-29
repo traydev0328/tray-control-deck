@@ -231,7 +231,7 @@ public sealed class ObsBridge : IAsyncDisposable
         try
         {
             await ws.ConnectAsync(new Uri($"ws://{cfg.Host}:{cfg.Port}"), t.Token).ConfigureAwait(false);
-            var hello = await ReceiveAsync(t.Token, ws).ConfigureAwait(false) ?? throw new IOException("no hello");
+            var hello = await ReceiveAsync(ws, t.Token).ConfigureAwait(false) ?? throw new IOException("no hello");
             var identify = new JsonObject { ["op"] = 1, ["d"] = new JsonObject { ["rpcVersion"] = 1, ["eventSubscriptions"] = 0 } };
             if (hello["d"]?["authentication"] is JsonObject auth)
             {
@@ -241,7 +241,7 @@ public sealed class ObsBridge : IAsyncDisposable
                 ((JsonObject)identify["d"]!)["authentication"] = sign;
             }
             await SendAsync(ws, identify, t.Token).ConfigureAwait(false);
-            var ok = await ReceiveAsync(t.Token, ws).ConfigureAwait(false);
+            var ok = await ReceiveAsync(ws, t.Token).ConfigureAwait(false);
             if (ok?["op"]?.GetValue<int>() != 2) { ws.Dispose(); _state = _state with { Error = "identify rejected", UpdatedUtc = DateTime.UtcNow }; return false; }
             _ws = ws;
             return true;

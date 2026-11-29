@@ -31,6 +31,7 @@
 .pn-sub{margin:0;color:#a9b7d0;font-size:clamp(13px,1.5vw,16px);line-height:1.55}
 
 .pn-grid{display:grid;gap:clamp(10px,1.4vw,16px);grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+@media (min-width:1180px){.pn-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .pn-card{position:relative;padding:18px 18px 16px;border-radius:18px;overflow:hidden;
   background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.1);
   opacity:0;transform:translateY(16px)}

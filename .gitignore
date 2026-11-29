@@ -15,3 +15,6 @@ TestResults/
 dist/*.tmp
 windows/out/
 dist/packs/
+dist/ui-stage/
+__pycache__/
+evidence/

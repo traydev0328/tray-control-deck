@@ -15,8 +15,15 @@ public static class L10n
     public static string Language { get; private set; } = Detect();
     public static bool IsEnglish => Language == "en";
 
-    /// <summary>Applies a saved choice ("ko"/"en"); anything else follows the OS again.</summary>
-    public static void SetLanguage(string? lang) => Language = lang is "ko" or "en" ? lang : Detect();
+    /// <summary>
+    /// Applies a saved choice ("ko"/"en"); anything else follows the OS again. The four-language engine catalogue
+    /// (Loc) follows the same choice, so validator, tray and protocol texts never disagree with the shell.
+    /// </summary>
+    public static void SetLanguage(string? lang)
+    {
+        Language = lang is "ko" or "en" ? lang : Detect();
+        I18n.Loc.Set(Language);
+    }
 
     private static string Detect() =>
         CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("ko", StringComparison.OrdinalIgnoreCase) ? "ko" : "en";
