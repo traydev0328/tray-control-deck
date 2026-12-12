@@ -36,16 +36,18 @@ falling back to an account-free Cloudflare Quick Tunnel, with end-to-end encrypt
 | Tablet app | `TRAY_Control_Deck_Tablet.apk` (`_EN`) | Android 10+ tablet |
 | Phone app | `TRAY_Control_Deck_Phone.apk` (`_EN`) | Android 10+ phone |
 | Linux / macOS engine | `TRAY_Control_Deck_Linux_x64.tar.gz`, `TRAY_Control_Deck_macOS_arm64.tar.gz` | Browser deck only |
-| OTA web bundle | `tray-deck-web-bundle-2.2.0.zip` | In-app update |
-| Source | `TRAY_Control_Deck_Source_v2.2.0.zip` | Build and audit yourself |
+| OTA web bundle | `tray-deck-web-bundle-2.2.1.zip` | In-app update |
+| Source | `TRAY_Control_Deck_Source_v2.2.1.zip` | Build and audit yourself |
 
 Verify integrity against the `SHA256SUMS.txt` published with each release. The Windows EXE is unsigned; the APKs are
 signed with a developer release key (RSA-4096).
 
 ## What it does
 
-**Deck (v2.2.0)** — remote access card with P2P / tunnel state, X25519 → HKDF → AES-256-GCM end-to-end encryption with a
-verification code shown on both screens, link badge (LAN direct · P2P · tunnel), and a remote saver mode (5 fps mini view).
+**Deck (v2.2.1)** — the v2.2.0 QR/E2EE connection fix (any supported encryption suite the device offers is negotiated, and
+a refused handshake stops instead of looping), plus the remote access card with P2P / tunnel state, X25519 → HKDF →
+AES-256-GCM end-to-end encryption with a verification code shown on both screens, link badge (LAN direct · P2P · tunnel)
+and a remote saver mode (5 fps mini view).
 
 **v2.1.0** — voice commands · gyro air mouse and PPT laser · remote file explorer and PC lock · deck preset marketplace
 (8 official presets) · standby clock and Pomodoro · gaming cooldown deck · OBS control center · variable-grid editor ·
